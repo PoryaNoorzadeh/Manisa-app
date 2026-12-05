@@ -15,6 +15,8 @@ import io.flutter.plugin.common.StandardMethodCodec
 import java.io.File
 import java.security.MessageDigest
 
+class ManisaUpdateFileProvider : FileProvider()
+
 internal class ManisaUpdateInstaller(private val activity: Activity) {
     fun register(messenger: BinaryMessenger) {
         MethodChannel(

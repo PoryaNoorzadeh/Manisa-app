@@ -234,7 +234,7 @@ jobs:
               text = text.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
               provider = """
               <provider
-                  android:name="androidx.core.content.FileProvider"
+                  android:name=".ManisaUpdateFileProvider"
                   android:authorities="${applicationId}.manisa_updates"
                   android:exported="false"
                   android:grantUriPermissions="true">
