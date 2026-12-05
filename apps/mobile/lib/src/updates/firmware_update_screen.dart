@@ -101,15 +101,37 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(widget.name, style: Theme.of(context).textTheme.headlineSmall),
-            if (installed != null)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const AppText('نسخهٔ فعلی'),
-                subtitle: Text(
-                  '${installed.version} (${installed.build})',
-                  textDirection: TextDirection.ltr,
+            if (installed != null || release != null) ...[
+              const SizedBox(height: 16),
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Column(
+                    children: [
+                      if (installed != null)
+                        _FirmwareVersion(
+                          label: 'نسخهٔ فعلی',
+                          version: installed.version,
+                          buildNumber: installed.build,
+                        ),
+                      if (installed != null && release != null)
+                        const Divider(height: 20),
+                      if (release != null)
+                        _FirmwareVersion(
+                          label: 'نسخهٔ جدید',
+                          version: release.version,
+                          buildNumber: release.build,
+                        ),
+                    ],
+                  ),
                 ),
               ),
+              const SizedBox(height: 12),
+            ],
             if (state.busy || state.pending) const LinearProgressIndicator(),
             if (state.status case final message?)
               Padding(
@@ -127,18 +149,14 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
               ),
             ],
             if (release != null) ...[
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const AppText('نسخهٔ جدید'),
-                subtitle: Text(
-                  '${release.version} (${release.build})',
-                  textDirection: TextDirection.ltr,
-                ),
+              const SizedBox(height: 8),
+              AppText(
+                'تغییرات نسخه',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              const AppText('تغییرات نسخه'),
+              const SizedBox(height: 6),
               Text(release.notes),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               FilledButton(
                 onPressed: state.busy ? null : () => _install(release),
                 child: const AppText('به‌روزرسانی دستگاه'),
@@ -159,7 +177,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                     await _methods.invokeMethod<void>(
                       'enableFirmwareNotifications',
                     );
-                  } on PlatformException {
+                  } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
@@ -182,6 +200,36 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
         ),
       );
     },
+  );
+}
+
+class _FirmwareVersion extends StatelessWidget {
+  const _FirmwareVersion({
+    required this.label,
+    required this.version,
+    required this.buildNumber,
+  });
+
+  final String label;
+  final String version;
+  final int buildNumber;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: AppText(label)),
+      const SizedBox(width: 8),
+      Flexible(
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            '$version ($buildNumber)',
+            textDirection: TextDirection.ltr,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ),
+    ],
   );
 }
 

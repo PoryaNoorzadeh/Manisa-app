@@ -7,8 +7,13 @@ on:
       - '.github/workflows/m1-direct-flutter.yml'
   workflow_dispatch:
     inputs:
+      signed_release:
+        description: Sign with the existing Manisa Android release key
+        required: true
+        default: true
+        type: boolean
       update_origin:
-        description: HTTPS origin for opted-in signed app updates
+        description: HTTPS origin for signed app and device updates
         required: false
         type: string
       update_public_keys:
@@ -38,7 +43,11 @@ jobs:
           test -n "$APP_VERSION"
           test -n "$BUILD_NUMBER"
           test "$APP_VERSION" != "$RAW_VERSION"
-          FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-release"
+          BUILD_TYPE="test-only"
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.signed_release }}" == "true" ]]; then
+            BUILD_TYPE="release"
+          fi
+          FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-${BUILD_TYPE}"
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "apk_name=${FILE_STEM}.apk" >> "$GITHUB_OUTPUT"
@@ -270,7 +279,23 @@ jobs:
             --target-platform android-arm64 \
             --split-per-abi "${args[@]}"
 
+      - name: Sign and verify the release APK
+        id: android_signing
+        if: github.event_name == 'workflow_dispatch' && inputs.signed_release
+        env:
+          MANISA_ANDROID_KEYSTORE_B64: ${{ secrets.MANISA_ANDROID_KEYSTORE_B64 }}
+          MANISA_ANDROID_STORE_PASSWORD: ${{ secrets.MANISA_ANDROID_STORE_PASSWORD }}
+          MANISA_ANDROID_KEY_ALIAS: ${{ secrets.MANISA_ANDROID_KEY_ALIAS }}
+          MANISA_ANDROID_KEY_PASSWORD: ${{ secrets.MANISA_ANDROID_KEY_PASSWORD }}
+          MANISA_ANDROID_SIGNER_SHA256: ${{ vars.MANISA_ANDROID_SIGNER_SHA256 }}
+        run: |
+          APK="apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          signer="$(bash apps/mobile/native/tools/sign-release-apk.sh "$APK" "$ANDROID_HOME/build-tools/34.0.0/apksigner")"
+          echo "signer_sha256=$signer" >> "$GITHUB_OUTPUT"
+
       - name: Prepare artifact and size report
+        env:
+          MANISA_SIGNER_SHA256: ${{ steps.android_signing.outputs.signer_sha256 }}
         run: |
           set -o pipefail
           mkdir -p dist
@@ -288,12 +313,20 @@ jobs:
             echo "version=${{ steps.build_meta.outputs.app_version }}"
             echo "build_number=${{ steps.build_meta.outputs.build_number }}"
             echo "abi=arm64-v8a"
-            echo "build_type=release"
+            if [[ -n "$MANISA_SIGNER_SHA256" ]]; then
+              echo "build_type=signed-release"
+              echo "signer_sha256=$MANISA_SIGNER_SHA256"
+            else
+              echo "build_type=test-only"
+            fi
             echo "commit=$(git rev-parse HEAD)"
             echo "workflow_run=${{ github.run_id }}"
           } > "dist/${{ steps.build_meta.outputs.metadata_name }}"
           cat > "dist/${{ steps.build_meta.outputs.notes_name }}" <<'NOTES'
-          Manisa M14 responsive controls and retry recovery - physical acceptance pending
+          Manisa Android release notes - physical acceptance pending
+          - Device-firmware notices, signed release notes, user-confirmed Matter OTA and installed-version verification
+          - Controlled release signing keeps the package identity stable across APK upgrades
+          M14 responsive controls and retry recovery
           - Defer attestation and completion callbacks until the native Matter lock is released
           - Defer attestation/completion work until the native callback releases Matter StackLock
           - Snapshot BLE indication bytes before queueing; support Android 13 callback values
