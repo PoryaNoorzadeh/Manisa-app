@@ -11,6 +11,8 @@ import '../design/manisa_brand.dart';
 import '../design/manisa_localization.dart';
 import '../design/manisa_theme.dart';
 import '../design/output_power_tile.dart';
+import '../updates/update_client.dart';
+import '../updates/update_screen.dart';
 import 'backlight_policy.dart';
 import 'backlight_screen.dart';
 import 'color_control.dart';
@@ -2853,6 +2855,7 @@ final class _LocalTrustNotice extends StatelessWidget {
 }
 
 final class _SettingsHub extends StatelessWidget {
+  static final _updateConfig = UpdateConfiguration.fromEnvironment();
   const _SettingsHub({
     required this.homeName,
     required this.roomCount,
@@ -2954,6 +2957,18 @@ final class _SettingsHub extends StatelessWidget {
           ),
         ),
       ),
+      if (_updateConfig case final configuration?)
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.system_update_outlined),
+            title: const AppText('به‌روزرسانی برنامه'),
+            onTap: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => UpdateScreen(config: configuration),
+              ),
+            ),
+          ),
+        ),
       const SizedBox(height: 12),
       const Card(
         child: ListTile(

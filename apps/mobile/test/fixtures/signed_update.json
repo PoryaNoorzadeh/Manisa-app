@@ -1,0 +1,19 @@
+{
+  "publicKey": "MCowBQYDK2VwAyEAA6EHv/POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg=",
+  "artifact": "APK fixture from the website signer",
+  "response": {
+    "manifest": {
+      "kind": "android",
+      "target": "com.manisa.manisa_mobile",
+      "variant": "arm64-v8a",
+      "version": "0.31.3",
+      "build": 40,
+      "notes": "نسخهٔ آزمایشی\n\"کلید\" و اپ",
+      "sha256": "1af2a5d0ead7ff4d7c0b6dced1bb672a717ed2731ccc70baf16eb9b428bd38b0",
+      "size": 35,
+      "keyId": "a050837d85070582ccf7394b0988847cc312cb88259b894899f6f239cf1791a5"
+    },
+    "signature": "wV6Yt4SwB0fv5np8T0/NScacvjhJsIq/X4a28fbozHnSNtmXBvEvtGEx2lBzXG2nUspH7D/MO+nRBxkLWIGhCw==",
+    "download": "https://updates.manisa.test/api/updates/artifacts/3e544100-3fdb-422f-9f8d-456505cbc865?build=39"
+  }
+}
