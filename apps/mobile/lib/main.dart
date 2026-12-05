@@ -16,6 +16,13 @@ import 'src/matter/room_store.dart';
 import 'src/realtime/manisa_realtime.dart';
 import 'src/security/token_store.dart';
 import 'src/state/app_controller.dart';
+import 'src/updates/firmware_notifications.dart';
+
+@pragma('vm:entry-point')
+Future<void> manisaFirmwareBackground() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await checkFirmwareInBackground();
+}
 
 void main() {
   final config = AppConfig.fromEnvironment();

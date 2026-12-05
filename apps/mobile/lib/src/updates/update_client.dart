@@ -111,8 +111,8 @@ class InstalledApp {
   final Directory cacheDirectory;
 }
 
-class AndroidUpdate {
-  AndroidUpdate._(this._manifest, this.download);
+class SignedUpdate {
+  SignedUpdate._(this._manifest, this.download);
   final Map<String, Object> _manifest;
   final Uri download;
 
@@ -123,11 +123,14 @@ class AndroidUpdate {
   String get digest => _manifest['sha256'] as String;
   String get _keyId => _manifest['keyId'] as String;
 
-  static AndroidUpdate parse(
-    Object? payload,
-    InstalledApp installed,
-    UpdateConfiguration config,
-  ) {
+  static SignedUpdate _parse(
+    Object? payload, {
+    required Uri origin,
+    required String expectedKind,
+    required String expectedTarget,
+    required String expectedVariant,
+    required int installedBuild,
+  }) {
     if (payload
         case {
           'manifest': {
@@ -143,12 +146,12 @@ class AndroidUpdate {
           },
           'download': final String url,
         }
-        when kind == 'android' &&
-            target == installed.packageName &&
-            variant == config.variant &&
+        when kind == expectedKind &&
+            target == expectedTarget &&
+            variant == expectedVariant &&
             _version.hasMatch(version) &&
             version.length <= 32 &&
-            build > installed.build &&
+            build > installedBuild &&
             build <= 2100000000 &&
             notes.isNotEmpty &&
             notes.length <= 4000 &&
@@ -158,13 +161,13 @@ class AndroidUpdate {
             _hexDigest.hasMatch(keyId)) {
       final download = Uri.tryParse(url);
       if (download != null &&
-          download.scheme == config.origin.scheme &&
-          download.authority == config.origin.authority &&
+          download.scheme == origin.scheme &&
+          download.authority == origin.authority &&
           download.userInfo.isEmpty &&
           !download.hasFragment &&
           _artifactPath.hasMatch(download.path) &&
-          download.query == 'build=${installed.build}') {
-        return AndroidUpdate._({
+          download.query == 'build=$installedBuild') {
+        return SignedUpdate._({
           'schema': 1,
           'kind': kind,
           'target': target,
@@ -178,14 +181,12 @@ class AndroidUpdate {
         }, download);
       }
     }
-    throw const UpdateFailure('مشخصات نسخه با این برنامه سازگار نیست.');
+    throw const UpdateFailure('مشخصات نسخه با مقصد به‌روزرسانی سازگار نیست.');
   }
 
-  bool matches(AndroidUpdate other) =>
-      build == other.build &&
-      digest == other.digest &&
-      _keyId == other._keyId &&
-      download == other.download;
+  bool matches(SignedUpdate other) =>
+      download == other.download &&
+      jsonEncode(_manifest) == jsonEncode(other._manifest);
 }
 
 class UpdateClient {
@@ -208,10 +209,37 @@ class UpdateClient {
     return _client.send(request).timeout(_networkTimeout);
   }
 
-  Future<AndroidUpdate?> check(InstalledApp installed, String token) async {
+  Future<SignedUpdate?> check(InstalledApp installed, String token) => _check(
+    kind: 'android',
+    target: installed.packageName,
+    variant: config.variant,
+    installedBuild: installed.build,
+    token: token,
+  );
+
+  Future<SignedUpdate?> checkFirmware({
+    required String target,
+    required String variant,
+    required int installedBuild,
+    required String token,
+  }) => _check(
+    kind: 'firmware',
+    target: target,
+    variant: variant,
+    installedBuild: installedBuild,
+    token: token,
+  );
+
+  Future<SignedUpdate?> _check({
+    required String kind,
+    required String target,
+    required String variant,
+    required int installedBuild,
+    required String token,
+  }) async {
     final endpoint = config.origin.replace(
       path: '/api/updates/check',
-      queryParameters: {'build': '${installed.build}'},
+      queryParameters: {'build': '$installedBuild'},
     );
     final response = await _request(token, endpoint);
     if (response.statusCode != 200) {
@@ -228,7 +256,14 @@ class UpdateClient {
       bytes.add(chunk);
     }
     final Object? payload = jsonDecode(utf8.decode(bytes.takeBytes()));
-    final update = AndroidUpdate.parse(payload, installed, config);
+    final update = SignedUpdate._parse(
+      payload,
+      origin: config.origin,
+      expectedKind: kind,
+      expectedTarget: target,
+      expectedVariant: variant,
+      installedBuild: installedBuild,
+    );
     final key = config.keys[update._keyId];
     final encoded = payload is Map<String, Object?>
         ? payload['signature']
@@ -251,7 +286,7 @@ class UpdateClient {
 
   Future<File> download(
     InstalledApp installed,
-    AndroidUpdate update,
+    SignedUpdate update,
     String token,
   ) async {
     await installed.cacheDirectory.create(recursive: true);

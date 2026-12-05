@@ -11,6 +11,9 @@ import '../design/manisa_brand.dart';
 import '../design/manisa_localization.dart';
 import '../design/manisa_theme.dart';
 import '../design/output_power_tile.dart';
+import '../updates/firmware_notifications.dart';
+import '../updates/firmware_update_screen.dart';
+import '../updates/firmware_updates.dart';
 import '../updates/update_client.dart';
 import '../updates/update_screen.dart';
 import 'backlight_policy.dart';
@@ -24,6 +27,7 @@ import 'direct_device_store.dart';
 import 'direct_matter_controller.dart';
 import 'electrical_measurement.dart';
 import 'favorite_store.dart';
+import 'firmware_update_controller.dart';
 import 'home_environment.dart';
 import 'home_profile_store.dart';
 import 'level_control.dart';
@@ -147,6 +151,11 @@ final class DirectMatterHomeScreen extends StatefulWidget {
 final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
     with WidgetsBindingObserver {
   final ValueNotifier<int> _deviceViewChanges = ValueNotifier<int>(0);
+  static const _firmwareMethods = MethodChannel('com.manisa/matter/methods');
+  FirmwareUpdates? _firmwareUpdates;
+  Timer? _firmwareTimer;
+  DateTime? _lastFirmwareCheck;
+  bool _checkingFirmware = false;
 
   void _updateState(VoidCallback update) {
     setState(update);
@@ -225,6 +234,17 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
     _sceneStore = widget.sceneStore ?? PreferencesSceneStore();
     _automationStore = widget.automationStore ?? PreferencesAutomationStore();
     WidgetsBinding.instance.addObserver(this);
+    final config = UpdateConfiguration.fromEnvironment();
+    final controller = widget.controller;
+    if (config != null && controller is MatterFirmwareController) {
+      _firmwareUpdates = FirmwareUpdates(
+        controller as MatterFirmwareController,
+        UpdateClient(config),
+      );
+      _firmwareTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+        unawaited(_checkFirmware());
+      });
+    }
     _initialize();
   }
 
@@ -240,6 +260,8 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
     _connectionRetryTimer?.cancel();
     _automationTimer?.cancel();
     _sharedStateTimer?.cancel();
+    _firmwareTimer?.cancel();
+    _firmwareUpdates?.dispose();
     for (final timer in _subscriptionRepairs.values) {
       timer.cancel();
     }
@@ -267,6 +289,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       return;
     }
     _startSharedStateWatchdog();
+    unawaited(_checkFirmware(refresh: true));
     unawaited(_checkAutomations());
     final now = DateTime.now();
     final previous = _lastResumeRefresh;
@@ -539,6 +562,10 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
             );
       }
       _updateState(() => _controllerReady = true);
+      if (_firmwareUpdates != null) {
+        unawaited(_firmwareMethod('scheduleFirmwareChecks'));
+        unawaited(_checkFirmware(refresh: true));
+      }
       // Restore live state without blocking the home screen or onboarding.
       unawaited(_refreshAllStates());
       _automationTimer = Timer.periodic(
@@ -1914,6 +1941,11 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       }
       final nextRoomCatalog = _roomCatalog.assignDevice(device.nodeId, null);
       await widget.deviceStore.remove(device.nodeId).timeout(_readTimeout);
+      final updates = _firmwareUpdates;
+      if (updates != null) {
+        unawaited(updates.remove(device.nodeId).catchError((Object _) {}));
+        unawaited(_firmwareMethod('clearFirmwareNotification', device.nodeId));
+      }
       if (localOnly && widget.controller is LocalDeviceForgetter) {
         try {
           await (widget.controller as LocalDeviceForgetter)
@@ -2168,6 +2200,72 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
     ];
   }
 
+  Future<void> _firmwareMethod(String method, [int? nodeId]) async {
+    try {
+      await _firmwareMethods.invokeMethod<void>(method, {'nodeId': nodeId});
+    } catch (_) {
+      // The in-app release notices remain available if Android disables notifications.
+    }
+  }
+
+  Future<void> _checkFirmware({bool refresh = false}) async {
+    final updates = _firmwareUpdates;
+    if (updates == null ||
+        !_foreground ||
+        !_controllerReady ||
+        _checkingFirmware)
+      return;
+    final now = DateTime.now();
+    final previous = _lastFirmwareCheck;
+    final all =
+        refresh ||
+        previous == null ||
+        now.difference(previous) >= const Duration(minutes: 2);
+    if (all) _lastFirmwareCheck = now;
+    _checkingFirmware = true;
+    try {
+      for (final device in _devices) {
+        if (!_foreground || !mounted) break;
+        if (!_canUpdate(device.nodeId)) continue;
+        final state = updates.of(device.nodeId);
+        if (!all && !state.pending) continue;
+        await updates.check(device.nodeId);
+        if (!_canUpdate(device.nodeId) || !_foreground || !state.enrolled)
+          continue;
+        final release = state.available;
+        if (release == null) {
+          await _firmwareMethod('clearFirmwareNotification', device.nodeId);
+        } else {
+          try {
+            await showFirmwareNotification(
+              _firmwareMethods,
+              device,
+              release,
+              ManisaCopy.of(context),
+            );
+          } catch (_) {
+            // The notification permission is independent of the update flow.
+          }
+        }
+      }
+    } finally {
+      _checkingFirmware = false;
+    }
+  }
+
+  void _openFirmware(DirectMatterDevice device, FirmwareUpdates updates) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => FirmwareUpdateScreen(
+          updates: updates,
+          nodeId: device.nodeId,
+          name: device.name,
+          active: () => _controllerReady && _canUpdate(device.nodeId),
+        ),
+      ),
+    );
+  }
+
   void _openDevice(int nodeId) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -2182,7 +2280,24 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
             }
             return null;
           },
-          controls: _deviceControls,
+          controls: (context, device) {
+            final updates = _firmwareUpdates;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (updates != null)
+                  ListTile(
+                    leading: const Icon(Icons.system_update_alt),
+                    title: const AppText('به‌روزرسانی دستگاه'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _controllerReady
+                        ? () => _openFirmware(device, updates)
+                        : null,
+                  ),
+                _deviceControls(context, device),
+              ],
+            );
+          },
           onRefresh: (device) =>
               _controllerReady ? _refreshDevice(device) : _retryConnections(),
         ),
@@ -2529,6 +2644,29 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                       ],
                     ),
                     const SizedBox(height: 20),
+                    if (_firmwareUpdates case final updates?)
+                      ListenableBuilder(
+                        listenable: updates,
+                        builder: (context, _) => Column(
+                          children: [
+                            for (final device in _devices)
+                              if (_canUpdate(device.nodeId) &&
+                                  updates.of(device.nodeId).available != null)
+                                Card(
+                                  child: ListTile(
+                                    leading: const Icon(
+                                      Icons.system_update_alt,
+                                    ),
+                                    title: const AppText(
+                                      'نسخهٔ جدید دستگاه آماده است',
+                                    ),
+                                    subtitle: Text(device.name),
+                                    onTap: () => _openFirmware(device, updates),
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
                     HomeEnvironment(
                       devices: _devices,
                       observations: _sensorObservations,

@@ -224,6 +224,105 @@ final class ManisaCopy {
     ),
   ];
   static const translations = <String, List<String>>{
+    "به‌روزرسانی دستگاه": ["Device update", "تحديث الجهاز"],
+    "نسخهٔ جدید دستگاه آماده است": [
+      "A device update is available",
+      "يتوفر تحديث للجهاز",
+    ],
+    "نسخهٔ فعلی": ["Installed version", "الإصدار المثبّت"],
+    "نسخهٔ جدید": ["New version", "الإصدار الجديد"],
+    "تغییرات نسخه": ["Release notes", "ملاحظات الإصدار"],
+    "نصب فریم‌ور دستگاه": [
+      "Install device firmware",
+      "تثبيت البرنامج الثابت للجهاز",
+    ],
+    "شروع به‌روزرسانی": ["Start update", "بدء التحديث"],
+    "بررسی وضعیت نصب": ["Check installation status", "التحقق من حالة التثبيت"],
+    "فعال کردن اعلان‌های دستگاه": [
+      "Enable device update notifications",
+      "تفعيل إشعارات تحديث الجهاز",
+    ],
+    "حذف ثبت به‌روزرسانی": [
+      "Remove update enrollment",
+      "إلغاء تسجيل التحديثات",
+    ],
+    "اطلاعات ثبت به‌روزرسانی": [
+      "Update enrollment details",
+      "بيانات تسجيل التحديثات",
+    ],
+    "کد ثبت دستگاه": ["Device enrollment code", "رمز تسجيل الجهاز"],
+    "ثبت دستگاه": ["Enroll device", "تسجيل الجهاز"],
+    "ثبت دستگاه برای به‌روزرسانی": [
+      "Enroll for device updates",
+      "التسجيل لتحديثات الجهاز",
+    ],
+    "برای دریافت نسخه‌های این دستگاه، اطلاعات ثبت را از پشتیبانی مانیسا بگیرید.":
+        [
+          "Contact Manisa support for enrollment details for this device.",
+          "تواصل مع دعم مانيسا للحصول على بيانات تسجيل هذا الجهاز.",
+        ],
+    "اطلاعات ثبت به‌روزرسانی معتبر نیست.": [
+      "The update enrollment details are invalid.",
+      "بيانات تسجيل التحديثات غير صالحة.",
+    ],
+    "تنظیم اعلان در دسترس نیست.": [
+      "Notification settings are unavailable.",
+      "إعدادات الإشعارات غير متاحة.",
+    ],
+    "در طول نصب دستگاه را روشن نگه دارید. ممکن است دستگاه موقتاً از دسترس خارج شود و دوباره راه‌اندازی شود.":
+        [
+          "Keep the device powered during installation. It may go offline and restart.",
+          "أبقِ الجهاز قيد التشغيل أثناء التثبيت. قد ينقطع اتصاله ويُعاد تشغيله.",
+        ],
+    "ارتباط با دستگاه یا سرویس به‌روزرسانی برقرار نشد.": [
+      "Could not reach the device or the update service.",
+      "تعذّر الاتصال بالجهاز أو بخدمة التحديث.",
+    ],
+    "اطلاعات ثبت با سخت‌افزار این دستگاه سازگار نیست.": [
+      "The enrollment details do not match this hardware.",
+      "بيانات التسجيل لا تطابق مكوّنات هذا الجهاز.",
+    ],
+    "دستگاه برای دریافت به‌روزرسانی ثبت شد.": [
+      "The device is enrolled for updates.",
+      "تم تسجيل الجهاز لتلقي التحديثات.",
+    ],
+    "شناسهٔ سخت‌افزار یا قابلیت OTA دستگاه تأیید نشد.": [
+      "The hardware identity or OTA capability could not be verified.",
+      "تعذّر التحقق من هوية الجهاز أو قدرته على التحديث عن بُعد.",
+    ],
+    "نسخهٔ قابل نصب تغییر کرده است. دوباره توضیحات نسخه را بررسی کنید.": [
+      "The available update has changed. Review the release notes again.",
+      "تغيّر التحديث المتاح. راجع ملاحظات الإصدار مرة أخرى.",
+    ],
+    "دستگاه هنوز یک به‌روزرسانی دیگر را پردازش می‌کند.": [
+      "The device is still processing an update.",
+      "لا يزال الجهاز يعالج تحديثًا.",
+    ],
+    "در انتظار دریافت و نصب نسخه روی دستگاه…": [
+      "Waiting for the device to download and install the update…",
+      "بانتظار تنزيل التحديث وتثبيته على الجهاز…",
+    ],
+    "درخواست به‌روزرسانی پذیرفته نشد. اتصال دستگاه و ارائه‌دهنده را بررسی کنید.":
+        [
+          "The update request failed. Check the device and provider connections.",
+          "فشل طلب التحديث. تحقّق من اتصال الجهاز ومزوّد التحديث.",
+        ],
+    "نسخهٔ جدید روی دستگاه تأیید شد.": [
+      "The new version was verified on the device.",
+      "تم التحقق من الإصدار الجديد على الجهاز.",
+    ],
+    "نسخهٔ نصب‌شده با نسخهٔ انتخاب‌شده مطابقت ندارد.": [
+      "The installed version differs from the selected version.",
+      "يختلف الإصدار المثبّت عن الإصدار المحدّد.",
+    ],
+    "نصب نسخهٔ جدید تأیید نشد. پس از اتصال دستگاه، دوباره بررسی کنید.": [
+      "Installation could not be verified. Check again once the device reconnects.",
+      "تعذّر التحقق من التثبيت. تحقّق مجددًا بعد اتصال الجهاز.",
+    ],
+    "مشخصات نسخه با مقصد به‌روزرسانی سازگار نیست.": [
+      "The release does not match the update target.",
+      "الإصدار لا يطابق وجهة التحديث.",
+    ],
     "به‌روزرسانی برنامه": ["App update", "تحديث التطبيق"],
     "کد دسترسی آزمایشی": ["Pilot access code", "رمز الوصول التجريبي"],
     "ذخیرهٔ کد دسترسی": ["Save access code", "حفظ رمز الوصول"],

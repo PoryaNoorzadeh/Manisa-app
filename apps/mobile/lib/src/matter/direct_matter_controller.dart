@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'color_control.dart';
 import 'electrical_measurement.dart';
+import 'firmware_update_controller.dart';
 import 'power_source.dart';
 import 'sensor_measurement.dart';
 
@@ -180,6 +181,7 @@ abstract interface class ElectricalMeasurementEventController {
 }
 
 final class PlatformDirectMatterController
+    with PlatformMatterFirmware
     implements
         DirectMatterController,
         DeviceTypeReader,
@@ -218,6 +220,9 @@ final class PlatformDirectMatterController
   static const String _levelEventChannelName = 'com.manisa/matter/level_events';
 
   final MethodChannel _methods;
+
+  @override
+  MethodChannel get firmwareChannel => _methods;
   final EventChannel _events;
   final EventChannel _levelEvents;
   final EventChannel _colorEvents;

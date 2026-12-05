@@ -244,6 +244,30 @@ class MainActivity : FlutterActivity(), MethodChannel.MethodCallHandler, EventCh
                 "discoverOnOffEndpoints" -> withNodeId(call, result) { nodeId ->
                     discoverOnOffEndpoints(nodeId, result, subscribe = true)
                 }
+                "readFirmware" -> withNodeId(call, result) { nodeId ->
+                    withConnectedDevice(nodeId, result) { pointer ->
+                        ManisaFirmware.read(controller, pointer, result)
+                    }
+                }
+                "announceFirmware" -> withNodeId(call, result) { nodeId ->
+                    announceFirmware(nodeId, call, result)
+                }
+                "enableFirmwareNotifications" -> {
+                    ManisaFirmware.enableNotifications(this)
+                    result.success(null)
+                }
+                "scheduleFirmwareChecks" -> {
+                    ManisaFirmware.schedule(this)
+                    result.success(null)
+                }
+                "notifyFirmware" -> {
+                    ManisaFirmware.notify(this, call)
+                    result.success(null)
+                }
+                "clearFirmwareNotification" -> withNodeId(call, result) { nodeId ->
+                    ManisaFirmware.clearNotification(this, nodeId)
+                    result.success(null)
+                }
                 "readDeviceTypes" -> withNodeId(call, result) { nodeId ->
                     readDeviceTypes(nodeId, result)
                 }
@@ -722,6 +746,35 @@ class MainActivity : FlutterActivity(), MethodChannel.MethodCallHandler, EventCh
                 false,
                 0,
             )
+        }
+    }
+
+    private fun announceFirmware(nodeId: Long, call: MethodCall, result: MethodChannel.Result) {
+        val requestorEndpoint = call.argument<Number>("requestorEndpoint")?.toInt()
+        val providerNode = call.argument<Number>("providerNodeId")?.toLong()
+        val providerEndpoint = call.argument<Number>("providerEndpoint")?.toInt()
+        val vendor = call.argument<Number>("providerVendorId")?.toInt()
+        if (requestorEndpoint == null || requestorEndpoint !in 0..65534 ||
+            providerNode == null || providerNode <= 0 || providerNode == nodeId ||
+            providerEndpoint == null || providerEndpoint !in 0..65534 ||
+            vendor == null || vendor !in 1..65535) {
+            result.error("invalid_args", "Invalid Matter OTA address", null)
+            return
+        }
+        // Keep follow-up JNI calls out of Matter read/invoke callbacks.
+        withConnectedDevice(providerNode, result) { pointer ->
+            ManisaFirmware.requireProvider(controller, pointer, providerEndpoint, result) {
+                runOnUiThread {
+                    if (pendingRemovals.contains(nodeId)) {
+                        result.error("matter_ota_announce_failed", "Requestor is being removed", null)
+                    } else {
+                        withConnectedDevice(nodeId, result) { requestorPointer ->
+                            ManisaFirmware.announce(controller, requestorPointer, requestorEndpoint,
+                                providerNode, providerEndpoint, vendor, result)
+                        }
+                    }
+                }
+            }
         }
     }
 

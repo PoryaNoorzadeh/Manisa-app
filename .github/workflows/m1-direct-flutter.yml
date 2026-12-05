@@ -180,7 +180,7 @@ jobs:
             apps/mobile/android/app/src/main/kotlin/com/manisa/manisa_mobile/ManisaCommissioningGate.kt
           cp apps/mobile/native/android/ManisaBleCommissioner.kt \
             apps/mobile/android/app/src/main/kotlin/com/manisa/manisa_mobile/ManisaBleCommissioner.kt
-          cp apps/mobile/native/android/ManisaUpdateInstaller.kt \
+          cp apps/mobile/native/android/{ManisaUpdateInstaller,ManisaFirmware}.kt \
             apps/mobile/android/app/src/main/kotlin/com/manisa/manisa_mobile/
           mkdir -p apps/mobile/android/app/src/main/res/xml
           cp apps/mobile/native/android/res/xml/manisa_update_paths.xml \
@@ -231,8 +231,12 @@ jobs:
                   key = base64.b64decode(encoded.strip(), validate=True)
                   if len(key) != 44 or not key.startswith(spki_prefix):
                       raise SystemExit('Each update key must be an Ed25519 public key in DER SPKI')
-              text = text.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
+              text = text.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <application', 1)
               provider = """
+              <service
+                  android:name=".ManisaFirmwareJob"
+                  android:permission="android.permission.BIND_JOB_SERVICE"
+                  android:exported="true" />
               <provider
                   android:name=".ManisaUpdateFileProvider"
                   android:authorities="${applicationId}.manisa_updates"

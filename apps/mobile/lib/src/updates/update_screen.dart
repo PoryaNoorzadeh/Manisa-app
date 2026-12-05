@@ -22,7 +22,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
   final _tokenField = TextEditingController();
   late final _client = UpdateClient(widget.config);
   InstalledApp? _installed;
-  AndroidUpdate? _update;
+  SignedUpdate? _update;
   File? _download;
   String? _token;
   String? _message;
@@ -121,7 +121,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
 
   Future<void> _fetch(
     InstalledApp installed,
-    AndroidUpdate update,
+    SignedUpdate update,
     String token,
   ) async {
     final file = await _client.download(installed, update, token);
@@ -130,7 +130,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
 
   Future<void> _install(
     InstalledApp installed,
-    AndroidUpdate update,
+    SignedUpdate update,
     String token,
   ) async {
     if (_download == null) return;
