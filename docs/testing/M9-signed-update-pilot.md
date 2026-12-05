@@ -1,0 +1,11 @@
+# Signed app update pilot
+
+The Android update client integrates with the [Manisa website release service](https://github.com/PoryaNoorzadeh/Manisa-website/blob/codex/lovable-catalog/docs/ADMIN_AND_RELEASES.md). The first pilot build is based on the integrated Direct Matter app at 0.31.1+38. The app package is `com.manisa.manisa_mobile` and the update variant is `arm64-v8a`.
+
+Run the integrated Android workflow manually with the HTTPS update origin and trusted Ed25519 public keys. Supply each key as Base64-encoded DER SubjectPublicKeyInfo. This workflow input contains public keys only. Keep the corresponding private keys on the signing machine. Use one stable Android package signing identity for the pilot baseline and all subsequent APKs. A workflow artifact signed with a CI debug key may need to be re-signed by the operator before use. Enroll a dedicated test device with the controlled-signed baseline build.
+
+Use the website operator commands to provision a per-device Android token for this package and variant. In the app, go to **Settings → App update**, enter the token and check for a release. The app stores the token in Android secure storage under the configured origin and variant. It validates the signed descriptor, package, variant, newer build, size and digest. The native installer checks the downloaded APK package, version, build and certificate against the running APK. The operator or tester confirms the install in Android.
+
+For the device acceptance test, publish a higher build to the enrolled pilot. Verify download, installer consent, retained app data and that the new build starts. Pause the release after downloading and verify that the app refuses to hand it to the installer. Resume for the pilot and verify that the app reports no remaining update after installation. In a separate test, cancel installation and check that the old build continues to run. To recover from a bad deployed APK, publish a corrected higher build under the same signing identity.
+
+The Flutter tests exercise the website's canonical signed descriptor format, mismatched artifact rejection, authorization header and no-update responses. A device is needed to verify the Android installation and application-data migration.

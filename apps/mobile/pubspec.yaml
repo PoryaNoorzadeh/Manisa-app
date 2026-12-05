@@ -1,7 +1,7 @@
 name: manisa_mobile
 description: Manisa local-first smart home mobile application.
 publish_to: none
-version: 0.31.1+38
+version: 0.31.2+39
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -12,6 +12,9 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  crypto: ^3.0.7
+  cryptography: ^2.7.0
+  http: ^1.4.0
   flutter_secure_storage: ^11.0.0
   mobile_scanner: ^7.4.1
   qr_flutter: ^4.1.0

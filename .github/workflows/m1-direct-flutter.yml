@@ -6,6 +6,15 @@ on:
       - 'apps/mobile/**'
       - '.github/workflows/m1-direct-flutter.yml'
   workflow_dispatch:
+    inputs:
+      update_origin:
+        description: HTTPS origin for opted-in signed app updates
+        required: false
+        type: string
+      update_public_keys:
+        description: Comma-separated Base64 Ed25519 public keys in DER SPKI
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -148,6 +157,9 @@ jobs:
           PYICON
 
       - name: Embed Matter runtime and Manisa bridge
+        env:
+          MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin }}
+          MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys }}
         run: |
           mkdir -p apps/mobile/android/app/libs
           mkdir -p apps/mobile/android/app/src/main/jniLibs/arm64-v8a
@@ -168,9 +180,17 @@ jobs:
             apps/mobile/android/app/src/main/kotlin/com/manisa/manisa_mobile/ManisaCommissioningGate.kt
           cp apps/mobile/native/android/ManisaBleCommissioner.kt \
             apps/mobile/android/app/src/main/kotlin/com/manisa/manisa_mobile/ManisaBleCommissioner.kt
+          cp apps/mobile/native/android/ManisaUpdateInstaller.kt \
+            apps/mobile/android/app/src/main/kotlin/com/manisa/manisa_mobile/
+          mkdir -p apps/mobile/android/app/src/main/res/xml
+          cp apps/mobile/native/android/res/xml/manisa_update_paths.xml \
+            apps/mobile/android/app/src/main/res/xml/
 
           python3 - <<'PY'
+          import base64
+          import os
           from pathlib import Path
+          from urllib.parse import urlsplit
 
           gradle = Path('apps/mobile/android/app/build.gradle.kts')
           text = gradle.read_text()
@@ -198,17 +218,53 @@ jobs:
           text = text.replace('android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"', 'android.permission.ACCESS_FINE_LOCATION"')
           text = text.replace('<application', '<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /><uses-permission android:name="android.permission.NFC" /><uses-feature android:name="android.hardware.nfc" android:required="false" /><application', 1)
           text = text.replace('<application', '<application android:allowBackup="false"', 1)
+          update_origin = os.environ.get('MANISA_UPDATE_ORIGIN', '')
+          update_keys = os.environ.get('MANISA_UPDATE_PUBLIC_KEYS', '')
+          if bool(update_origin) != bool(update_keys):
+              raise SystemExit('Provide the update origin and trusted public keys together')
+          if update_origin:
+              origin = urlsplit(update_origin)
+              if origin.scheme != 'https' or not origin.hostname or origin.username is not None or origin.path or origin.query or origin.fragment:
+                  raise SystemExit('The update origin must be an HTTPS origin without a path')
+              spki_prefix = bytes.fromhex('302a300506032b6570032100')
+              for encoded in update_keys.split(','):
+                  key = base64.b64decode(encoded.strip(), validate=True)
+                  if len(key) != 44 or not key.startswith(spki_prefix):
+                      raise SystemExit('Each update key must be an Ed25519 public key in DER SPKI')
+              text = text.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application', 1)
+              provider = """
+              <provider
+                  android:name=".ManisaUpdateFileProvider"
+                  android:authorities="${applicationId}.manisa_updates"
+                  android:exported="false"
+                  android:grantUriPermissions="true">
+                  <meta-data
+                      android:name="android.support.FILE_PROVIDER_PATHS"
+                      android:resource="@xml/manisa_update_paths" />
+              </provider>
+              """
+              if '</application>' not in text:
+                  raise SystemExit('Unexpected generated application manifest')
+              text = text.replace('</application>', provider + '</application>', 1)
           manifest.write_text(text)
           PY
 
       # Match CHIPTool v1.5.1.0: keep JNI-linked classes intact in this recovery build.
       - name: Build Manisa Direct Matter recovery APK
         working-directory: apps/mobile
+        env:
+          MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin }}
+          MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys }}
         run: |
+          args=()
+          if [[ -n "$MANISA_UPDATE_ORIGIN" ]]; then
+            args+=("--dart-define=MANISA_UPDATES_ORIGIN=$MANISA_UPDATE_ORIGIN")
+            args+=("--dart-define=MANISA_UPDATE_PUBLIC_KEYS=$MANISA_UPDATE_PUBLIC_KEYS")
+          fi
           flutter build apk \
             --release \
             --target-platform android-arm64 \
-            --split-per-abi
+            --split-per-abi "${args[@]}"
 
       - name: Prepare artifact and size report
         run: |

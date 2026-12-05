@@ -224,6 +224,61 @@ final class ManisaCopy {
     ),
   ];
   static const translations = <String, List<String>>{
+    "به‌روزرسانی برنامه": ["App update", "تحديث التطبيق"],
+    "کد دسترسی آزمایشی": ["Pilot access code", "رمز الوصول التجريبي"],
+    "ذخیرهٔ کد دسترسی": ["Save access code", "حفظ رمز الوصول"],
+    "حذف کد دسترسی": ["Remove access code", "حذف رمز الوصول"],
+    "بررسی نسخهٔ جدید": ["Check for updates", "التحقق من التحديثات"],
+    "دریافت نسخهٔ امضاشده": ["Download signed update", "تنزيل التحديث الموقّع"],
+    "نصب به‌روزرسانی": ["Install update", "تثبيت التحديث"],
+    "عملیات به‌روزرسانی انجام نشد.": [
+      "The update could not be completed.",
+      "تعذّر إكمال التحديث.",
+    ],
+    "کد دسترسی معتبر نیست.": [
+      "The access code is invalid.",
+      "رمز الوصول غير صالح.",
+    ],
+    "بررسی به‌روزرسانی انجام نشد.": [
+      "The update check failed.",
+      "تعذّر التحقق من التحديث.",
+    ],
+    "پاسخ به‌روزرسانی معتبر نیست.": [
+      "The update response is invalid.",
+      "استجابة التحديث غير صالحة.",
+    ],
+    "امضای نسخه مورد اعتماد نیست.": [
+      "The update signature is untrusted.",
+      "توقيع التحديث غير موثوق.",
+    ],
+    "مشخصات نسخه با این برنامه سازگار نیست.": [
+      "The update is incompatible with this app.",
+      "التحديث غير متوافق مع هذا التطبيق.",
+    ],
+    "نسخهٔ جدیدی در دسترس نیست.": [
+      "No update is available.",
+      "لا يتوفر تحديث.",
+    ],
+    "این نسخه دیگر برای نصب در دسترس نیست.": [
+      "This update is no longer available.",
+      "هذا التحديث لم يعد متاحًا.",
+    ],
+    "پس از تأیید مجوز نصب در اندروید، دوباره نصب را انتخاب کن.": [
+      "Allow installs in Android settings, then choose Install again.",
+      "اسمح بالتثبيت في إعدادات Android ثم اختر التثبيت مجددًا.",
+    ],
+    "فایل نسخه در دسترس نیست یا اندازهٔ آن تغییر کرده.": [
+      "The update file is unavailable or has an invalid size.",
+      "ملف التحديث غير متاح أو حجمه غير صالح.",
+    ],
+    "اندازهٔ فایل نامعتبر است.": [
+      "The update file size is invalid.",
+      "حجم ملف التحديث غير صالح.",
+    ],
+    "فایل دریافتی با نسخهٔ امضاشده مطابقت ندارد.": [
+      "The download does not match the signed release.",
+      "الملف المُنزَّل لا يطابق الإصدار الموقّع.",
+    ],
     'خاموش کردن': ['Turn off', 'إيقاف'],
     'روشن کردن': ['Turn on', 'تشغيل'],
 
