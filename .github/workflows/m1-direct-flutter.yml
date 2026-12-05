@@ -1,6 +1,8 @@
 name: m1-direct-flutter
 
 on:
+  push:
+    branches: [codex/device-firmware-ota-build]
   pull_request:
     paths:
       - 'apps/mobile/**'
@@ -28,6 +30,9 @@ jobs:
   integrated-direct-matter-apk:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin || (github.event_name == 'push' && 'https://updates.example.com') || '' }}
+      MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys || (github.event_name == 'push' && 'MCowBQYDK2VwAyEAuY7d/tCjAmZLtQar2GXYRDQxKZ6z9BHpfUsl0xSrSy0=') || '' }}
     steps:
       - name: Checkout Manisa
         uses: actions/checkout@v4
@@ -44,7 +49,9 @@ jobs:
           test -n "$BUILD_NUMBER"
           test "$APP_VERSION" != "$RAW_VERSION"
           BUILD_TYPE="test-only"
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.signed_release }}" == "true" ]]; then
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            BUILD_TYPE="integration"
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.signed_release }}" == "true" ]]; then
             BUILD_TYPE="release"
           fi
           FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-${BUILD_TYPE}"
@@ -139,6 +146,14 @@ jobs:
         run: |
           KOTLINC="$RUNNER_TEMP/kotlinc/bin/kotlinc" python3 apps/mobile/native/tests/check_commissioning_reentrancy.py
 
+      - name: Use Maven Central with retries for pinned Matter Java dependencies
+        working-directory: matter
+        run: |
+          sed -i \
+            -e 's/"repo1.maven.org"/"repo.maven.apache.org"/g' \
+            -e 's/curl --fail --location/curl --retry 4 --retry-all-errors --fail --location/' \
+            third_party/java_deps/set_up_java_deps.sh
+
       - name: Build Matter Android controller libraries
         working-directory: matter
         run: |
@@ -166,9 +181,6 @@ jobs:
           PYICON
 
       - name: Embed Matter runtime and Manisa bridge
-        env:
-          MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin }}
-          MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys }}
         run: |
           mkdir -p apps/mobile/android/app/libs
           mkdir -p apps/mobile/android/app/src/main/jniLibs/arm64-v8a
@@ -265,9 +277,6 @@ jobs:
       # Match CHIPTool v1.5.1.0: keep JNI-linked classes intact in this recovery build.
       - name: Build Manisa Direct Matter recovery APK
         working-directory: apps/mobile
-        env:
-          MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin }}
-          MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys }}
         run: |
           args=()
           if [[ -n "$MANISA_UPDATE_ORIGIN" ]]; then
@@ -316,6 +325,8 @@ jobs:
             if [[ -n "$MANISA_SIGNER_SHA256" ]]; then
               echo "build_type=signed-release"
               echo "signer_sha256=$MANISA_SIGNER_SHA256"
+            elif [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+              echo "build_type=integration"
             else
               echo "build_type=test-only"
             fi
