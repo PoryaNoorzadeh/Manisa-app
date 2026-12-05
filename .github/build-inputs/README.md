@@ -1,0 +1,1 @@
+The temporary Android build branch carries the unchanged Java JARs requested by the Matter SDK v1.5.1.0 `third_party/java_deps/set_up_java_deps.sh`. The GitHub runner received HTTP 403 while fetching these files. The archive carries the exact dependency versions from the upstream script and contains a SHA-256 list. The runtime still builds from the pinned Matter SDK source.

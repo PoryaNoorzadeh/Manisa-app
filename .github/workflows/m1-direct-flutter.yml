@@ -154,13 +154,39 @@ jobs:
             -e 's/curl --fail --location/curl --retry 4 --retry-all-errors --fail --location/' \
             third_party/java_deps/set_up_java_deps.sh
 
+      - name: Restore pinned ARM64 Matter runtime
+        id: matter_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: matter/examples/android/CHIPTool/app/libs
+          key: matter-android-arm64-1.5.1.0-ndk28.2.13676358-kotlin2.1.10
+
+      - name: Stage verified Matter Java dependencies
+        if: steps.matter_cache.outputs.cache-hit != 'true'
+        run: |
+          bundle=.github/build-inputs/matter-1.5.1.0-java-deps.zip
+          if [[ -f "$bundle" ]]; then
+            deps=matter/third_party/java_deps/artifacts
+            mkdir -p "$deps"
+            unzip -q "$bundle" -d "$deps"
+            (cd "$deps" && sha256sum --check SHA256SUMS)
+          fi
+
       - name: Build Matter Android controller libraries
+        if: steps.matter_cache.outputs.cache-hit != 'true'
         working-directory: matter
         run: |
           export PATH="$RUNNER_TEMP/kotlinc/bin:$PATH"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
           source scripts/bootstrap.sh
           ./scripts/build/build_examples.py --target android-arm64-chip-tool build
+
+      - name: Save pinned ARM64 Matter runtime
+        if: steps.matter_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: matter/examples/android/CHIPTool/app/libs
+          key: ${{ steps.matter_cache.outputs.cache-primary-key }}
 
       - name: Generate Flutter Android shell
         working-directory: apps/mobile
