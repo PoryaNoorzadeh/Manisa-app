@@ -14,6 +14,11 @@ on:
         required: true
         default: true
         type: boolean
+      side_by_side:
+        description: Use the Manisa identity that installs alongside the original app
+        required: false
+        default: false
+        type: boolean
       update_origin:
         description: HTTPS origin for signed app and device updates
         required: false
@@ -31,6 +36,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
+      MANISA_SIDE_BY_SIDE: ${{ github.event_name == 'push' || inputs.side_by_side == true }}
       MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin || (github.event_name == 'push' && 'https://updates.example.com') || '' }}
       MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys || (github.event_name == 'push' && 'MCowBQYDK2VwAyEAuY7d/tCjAmZLtQar2GXYRDQxKZ6z9BHpfUsl0xSrSy0=') || '' }}
     steps:
@@ -54,7 +60,11 @@ jobs:
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.signed_release }}" == "true" ]]; then
             BUILD_TYPE="release"
           fi
-          FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-${BUILD_TYPE}"
+          IDENTITY=""
+          if [[ "$MANISA_SIDE_BY_SIDE" == "true" ]]; then
+            IDENTITY="-side-by-side"
+          fi
+          FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-${BUILD_TYPE}${IDENTITY}"
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "apk_name=${FILE_STEM}.apk" >> "$GITHUB_OUTPUT"
@@ -199,10 +209,12 @@ jobs:
             cp apps/mobile/native/android/res/"$resource_dir"/*.xml "apps/mobile/android/app/src/main/res/$resource_dir/"
           done
           python3 - <<'PYICON'
+          import os
           from pathlib import Path
           p = Path('apps/mobile/android/app/src/main/AndroidManifest.xml')
           s = p.read_text().replace('android:icon="@drawable/manisa_icon"', 'android:icon="@mipmap/ic_launcher"')
-          s = s.replace('android:label="manisa_mobile"', 'android:label="مانیسا"')
+          label = 'مانیسا جدید' if os.environ.get('MANISA_SIDE_BY_SIDE') == 'true' else 'مانیسا'
+          s = s.replace('android:label="manisa_mobile"', f'android:label="{label}"')
           p.write_text(s)
           PYICON
 
@@ -242,6 +254,11 @@ jobs:
           gradle = Path('apps/mobile/android/app/build.gradle.kts')
           text = gradle.read_text()
           text = text.replace('minSdk = flutter.minSdkVersion', 'minSdk = 28')
+          if os.environ.get('MANISA_SIDE_BY_SIDE') == 'true':
+              original = 'applicationId = "com.manisa.manisa_mobile"'
+              if text.count(original) != 1:
+                  raise SystemExit('Unexpected Flutter applicationId')
+              text = text.replace(original, 'applicationId = "com.manisa.manisa_mobile.stable"', 1)
           if 'fileTree(mapOf("dir" to "libs"' not in text:
               marker = 'dependencies {'
               addition = '''dependencies {\n    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))'''
@@ -256,6 +273,7 @@ jobs:
 
           manifest = Path('apps/mobile/android/app/src/main/AndroidManifest.xml')
           text = manifest.read_text()
+          text = text.replace('android:name=".MainActivity"', 'android:name="com.manisa.manisa_mobile.MainActivity"')
           permissions = '''    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />\n    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />\n    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />\n    <uses-permission android:name="android.permission.CAMERA" />\n'''
           if 'android.permission.BLUETOOTH_SCAN' not in text:
               token = '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n'
@@ -281,11 +299,11 @@ jobs:
               text = text.replace('<application', '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <application', 1)
               provider = """
               <service
-                  android:name=".ManisaFirmwareJob"
+                  android:name="com.manisa.manisa_mobile.ManisaFirmwareJob"
                   android:permission="android.permission.BIND_JOB_SERVICE"
                   android:exported="true" />
               <provider
-                  android:name=".ManisaUpdateFileProvider"
+                  android:name="com.manisa.manisa_mobile.ManisaUpdateFileProvider"
                   android:authorities="${applicationId}.manisa_updates"
                   android:exported="false"
                   android:grantUriPermissions="true">
@@ -336,6 +354,12 @@ jobs:
           mkdir -p dist
           APK="apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           test -f "$APK"
+          APK_PACKAGE="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump packagename "$APK")"
+          EXPECTED_PACKAGE="com.manisa.manisa_mobile"
+          if [[ "$MANISA_SIDE_BY_SIDE" == "true" ]]; then
+            EXPECTED_PACKAGE+=".stable"
+          fi
+          test "$APK_PACKAGE" = "$EXPECTED_PACKAGE"
           APK_NAME="${{ steps.build_meta.outputs.apk_name }}"
           cp "$APK" "dist/$APK_NAME"
           (
@@ -344,6 +368,7 @@ jobs:
           )
           {
             echo "product=Manisa"
+            echo "application_id=$APK_PACKAGE"
             echo "milestone=M14"
             echo "version=${{ steps.build_meta.outputs.app_version }}"
             echo "build_number=${{ steps.build_meta.outputs.build_number }}"
