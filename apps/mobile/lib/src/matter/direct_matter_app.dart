@@ -2253,6 +2253,59 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
     }
   }
 
+  void _openFirmwareDevices() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const AppText('به‌روزرسانی دستگاه‌ها')),
+          body: ListenableBuilder(
+            listenable: _deviceViewChanges,
+            builder: (context, _) {
+              final updates = _firmwareUpdates;
+              return ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  if (_devices.isEmpty)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.devices_other_outlined),
+                        title: const AppText(
+                          'هنوز دستگاهی در این نصب اضافه نشده است.',
+                        ),
+                        subtitle: const AppText('افزودن دستگاه'),
+                        onTap: _controllerReady ? _addDevice : null,
+                      ),
+                    )
+                  else if (updates == null)
+                    const Card(
+                      child: ListTile(
+                        leading: Icon(Icons.info_outline),
+                        title: AppText(
+                          'سرویس به‌روزرسانی دستگاه در این نسخه تنظیم نشده است.',
+                        ),
+                      ),
+                    )
+                  else
+                    for (final device in _devices)
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.system_update_alt),
+                          title: Text(device.name),
+                          trailing: const Icon(Icons.chevron_left_rounded),
+                          onTap: _controllerReady && _canUpdate(device.nodeId)
+                              ? () => _openFirmware(device, updates)
+                              : null,
+                        ),
+                      ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openFirmware(DirectMatterDevice device, FirmwareUpdates updates) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
@@ -2762,6 +2815,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
               _ => _SettingsHub(
                 homeName: _homeProfile.name,
                 onAddDevice: _controllerReady ? _addDevice : null,
+                onDeviceUpdates: _openFirmwareDevices,
                 roomCount: _roomCatalog.rooms.length,
                 deviceCount: _devices.length,
                 onRenameHome: _editingMetadata ? null : _renameHome,
@@ -3001,6 +3055,7 @@ final class _SettingsHub extends StatelessWidget {
     required this.onRenameHome,
     required this.onAddRoom,
     required this.onAddDevice,
+    required this.onDeviceUpdates,
   });
 
   final String homeName;
@@ -3009,12 +3064,22 @@ final class _SettingsHub extends StatelessWidget {
   final VoidCallback? onRenameHome;
   final VoidCallback? onAddRoom;
   final VoidCallback? onAddDevice;
+  final VoidCallback onDeviceUpdates;
 
   @override
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
     children: <Widget>[
       AppText('تنظیمات', style: Theme.of(context).textTheme.headlineMedium),
+      const SizedBox(height: 16),
+      Card(
+        child: ListTile(
+          leading: const Icon(Icons.system_update_alt),
+          title: const AppText('به‌روزرسانی دستگاه‌ها'),
+          trailing: const Icon(Icons.chevron_left_rounded),
+          onTap: onDeviceUpdates,
+        ),
+      ),
       const SizedBox(height: 24),
       AppText('زبان برنامه', style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 12),

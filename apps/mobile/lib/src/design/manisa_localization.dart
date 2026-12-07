@@ -225,6 +225,15 @@ final class ManisaCopy {
   ];
   static const translations = <String, List<String>>{
     "به‌روزرسانی دستگاه": ["Device update", "تحديث الجهاز"],
+    "به‌روزرسانی دستگاه‌ها": ["Device updates", "تحديثات الأجهزة"],
+    "هنوز دستگاهی در این نصب اضافه نشده است.": [
+      "No devices have been added to this installation yet.",
+      "لم تُضف أي أجهزة إلى هذا التثبيت بعد.",
+    ],
+    "سرویس به‌روزرسانی دستگاه در این نسخه تنظیم نشده است.": [
+      "The device update service is not configured in this build.",
+      "خدمة تحديث الجهاز غير مهيّأة في هذه النسخة.",
+    ],
     "نسخهٔ جدید دستگاه آماده است": [
       "A device update is available",
       "يتوفر تحديث للجهاز",

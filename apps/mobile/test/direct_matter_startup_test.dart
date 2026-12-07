@@ -18,6 +18,29 @@ import 'package:manisa_mobile/src/matter/onboarding_services.dart';
 import 'package:manisa_mobile/src/matter/room_store.dart';
 
 void main() {
+  testWidgets('device updates can be opened before adding a device', (
+    tester,
+  ) async {
+    final controller = _Controller();
+    await tester.pumpWidget(
+      ManisaDirectApp(controller: controller, deviceStore: _EmptyStore()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تنظیمات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('به‌روزرسانی دستگاه‌ها'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('هنوز دستگاهی در این نصب اضافه نشده است.'),
+      findsOneWidget,
+    );
+    expect(find.text('افزودن دستگاه'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await controller.events.close();
+  });
+
   testWidgets(
     'saved Home is visible during native startup without premature radio calls',
     (tester) async {
@@ -2192,6 +2215,11 @@ class _Store implements DirectDeviceStore {
   Future<void> remove(int nodeId) async {
     removed = true;
   }
+}
+
+class _EmptyStore extends _Store {
+  @override
+  Future<List<DirectMatterDevice>> load() async => const <DirectMatterDevice>[];
 }
 
 class _MultiDeviceStore implements DirectDeviceStore {
