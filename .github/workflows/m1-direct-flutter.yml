@@ -14,11 +14,6 @@ on:
         required: true
         default: true
         type: boolean
-      side_by_side:
-        description: Use the Manisa identity that installs alongside the original app
-        required: false
-        default: false
-        type: boolean
       update_origin:
         description: HTTPS origin for signed app and device updates
         required: false
@@ -36,7 +31,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      MANISA_SIDE_BY_SIDE: ${{ github.event_name == 'push' || inputs.side_by_side == true }}
       MANISA_UPDATE_ORIGIN: ${{ inputs.update_origin || (github.event_name == 'push' && 'https://updates.example.com') || '' }}
       MANISA_UPDATE_PUBLIC_KEYS: ${{ inputs.update_public_keys || (github.event_name == 'push' && 'MCowBQYDK2VwAyEAuY7d/tCjAmZLtQar2GXYRDQxKZ6z9BHpfUsl0xSrSy0=') || '' }}
     steps:
@@ -60,11 +54,7 @@ jobs:
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.signed_release }}" == "true" ]]; then
             BUILD_TYPE="release"
           fi
-          IDENTITY=""
-          if [[ "$MANISA_SIDE_BY_SIDE" == "true" ]]; then
-            IDENTITY="-side-by-side"
-          fi
-          FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-${BUILD_TYPE}${IDENTITY}"
+          FILE_STEM="manisa-m14-v${APP_VERSION}-build${BUILD_NUMBER}-arm64-${BUILD_TYPE}"
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           echo "apk_name=${FILE_STEM}.apk" >> "$GITHUB_OUTPUT"
@@ -209,12 +199,10 @@ jobs:
             cp apps/mobile/native/android/res/"$resource_dir"/*.xml "apps/mobile/android/app/src/main/res/$resource_dir/"
           done
           python3 - <<'PYICON'
-          import os
           from pathlib import Path
           p = Path('apps/mobile/android/app/src/main/AndroidManifest.xml')
           s = p.read_text().replace('android:icon="@drawable/manisa_icon"', 'android:icon="@mipmap/ic_launcher"')
-          label = 'مانیسا جدید' if os.environ.get('MANISA_SIDE_BY_SIDE') == 'true' else 'مانیسا'
-          s = s.replace('android:label="manisa_mobile"', f'android:label="{label}"')
+          s = s.replace('android:label="manisa_mobile"', 'android:label="مانیسا"')
           p.write_text(s)
           PYICON
 
@@ -254,11 +242,6 @@ jobs:
           gradle = Path('apps/mobile/android/app/build.gradle.kts')
           text = gradle.read_text()
           text = text.replace('minSdk = flutter.minSdkVersion', 'minSdk = 28')
-          if os.environ.get('MANISA_SIDE_BY_SIDE') == 'true':
-              original = 'applicationId = "com.manisa.manisa_mobile"'
-              if text.count(original) != 1:
-                  raise SystemExit('Unexpected Flutter applicationId')
-              text = text.replace(original, 'applicationId = "com.manisa.manisa_mobile.stable"', 1)
           if 'fileTree(mapOf("dir" to "libs"' not in text:
               marker = 'dependencies {'
               addition = '''dependencies {\n    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.jar"))))'''
@@ -355,11 +338,7 @@ jobs:
           APK="apps/mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           test -f "$APK"
           APK_PACKAGE="$("$ANDROID_HOME/build-tools/34.0.0/aapt2" dump packagename "$APK")"
-          EXPECTED_PACKAGE="com.manisa.manisa_mobile"
-          if [[ "$MANISA_SIDE_BY_SIDE" == "true" ]]; then
-            EXPECTED_PACKAGE+=".stable"
-          fi
-          test "$APK_PACKAGE" = "$EXPECTED_PACKAGE"
+          test "$APK_PACKAGE" = "com.manisa.manisa_mobile"
           APK_NAME="${{ steps.build_meta.outputs.apk_name }}"
           cp "$APK" "dist/$APK_NAME"
           (
