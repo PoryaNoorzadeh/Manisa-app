@@ -8,6 +8,7 @@ import 'package:manisa_mobile/src/design/color_wheel.dart';
 import 'package:manisa_mobile/src/design/output_power_tile.dart';
 import 'package:manisa_mobile/src/matter/color_control.dart';
 import 'package:manisa_mobile/src/matter/color_control_widget.dart';
+import 'package:manisa_mobile/src/matter/device_summary_card.dart';
 import 'package:manisa_mobile/src/matter/direct_device_store.dart';
 import 'package:manisa_mobile/src/matter/direct_matter_app.dart';
 import 'package:manisa_mobile/src/matter/direct_matter_controller.dart';
@@ -33,7 +34,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('هنوز دستگاهی در این نصب اضافه نشده است.'),
+      find.text('هنوز دستگاهی اضافه نکرده‌اید.'),
       findsOneWidget,
     );
     expect(find.text('افزودن دستگاه'), findsOneWidget);
@@ -51,7 +52,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Saved switch'), findsOneWidget);
-      expect(find.text('در حال آماده‌سازی ارتباط…'), findsOneWidget);
+      expect(find.text('در حال برقراری اتصال…'), findsOneWidget);
       expect(find.byType(OutputPowerTile), findsNothing);
       expect(controller.readCalls, 0);
       expect(controller.watchCalls, 0);
@@ -84,11 +85,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Saved switch'), findsOneWidget);
       expect(controller.readCalls, 0);
-      await tester.ensureVisible(find.byTooltip('تنظیمات وسیله'));
+      await tester.ensureVisible(find.byTooltip('تنظیمات دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('تنظیمات وسیله'));
+      await tester.tap(find.byTooltip('تنظیمات دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('تغییر نام وسیله'));
+      await tester.tap(find.text('تغییر نام دستگاه'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'چراغ ورودی');
       await tester.tap(find.text('ذخیره'));
@@ -560,12 +561,12 @@ void main() {
       await tester.enterText(find.byType(TextField), '   ');
       await tester.tap(find.text('ذخیره'));
       await tester.pumpAndSettle();
-      expect(find.text('یک نام برای خروجی بنویس.'), findsOneWidget);
+      expect(find.text('نام خروجی را وارد کنید.'), findsOneWidget);
       store.fail = true;
       await tester.enterText(find.byType(TextField), 'خروجی ۱ اتاق کودک');
       await tester.tap(find.text('ذخیره'));
       await tester.pumpAndSettle();
-      expect(find.text('نام ذخیره نشد. دوباره تلاش کن.'), findsOneWidget);
+      expect(find.text('نام ذخیره نشد. دوباره تلاش کنید.'), findsOneWidget);
       expect(store.device.channelNames[1], isNull);
       store.fail = false;
       await tester.tap(find.text('ذخیره'));
@@ -873,7 +874,7 @@ void main() {
     controller.failMeasurements = true;
     await tester.tap(find.byTooltip('بررسی وضعیت'));
     await tester.pumpAndSettle();
-    expect(find.text('نیاز به به‌روزرسانی'), findsOneWidget);
+    expect(find.text('آخرین مقدار ثبت‌شده'), findsOneWidget);
     expect(find.text('۱۲٫۵ وات'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await controller.events.close();
@@ -1153,12 +1154,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('حذف وسیله'));
+      await tester.tap(find.text('حذف دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
       await tester.pump();
       expect(store.removed, isFalse);
-      expect(find.text('Saved switch'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DeviceSummaryCard),
+          matching: find.text('Saved switch'),
+        ),
+        findsOneWidget,
+      );
       if (succeeds) {
         controller.removal.complete();
       } else {
@@ -1188,9 +1195,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف وسیله'));
+    await tester.tap(find.text('حذف دستگاه'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
     await tester.pump();
     controller.removal.completeError(
       PlatformException(code: 'matter_remove_timeout'),
@@ -1202,7 +1209,7 @@ void main() {
     expect(find.text('حذف فقط از این گوشی؟'), findsOneWidget);
     expect(find.textContaining('بازنشانی کارخانه'), findsOneWidget);
     expect(store.removed, isFalse);
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف از این گوشی'));
     await tester.pumpAndSettle();
     expect(store.removed, isTrue);
     expect(find.text('Saved switch'), findsNothing);
@@ -1222,9 +1229,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('حذف وسیله'));
+      await tester.tap(find.text('حذف دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
       await tester.pump();
       controller.removal.complete();
       await tester.pumpAndSettle();
@@ -1259,7 +1266,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('ارتباط مانیسا راه‌اندازی نشد'),
+        find.textContaining('مانیسا نتوانست اتصال را برقرار کند'),
         findsOneWidget,
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -1305,11 +1312,11 @@ void main() {
     await tester.ensureVisible(find.text('ادامه'));
     await tester.tap(find.text('ادامه'));
     await tester.pumpAndSettle();
-    expect(find.text('آماده‌کردن وسیله'), findsOneWidget);
+    expect(find.text('آماده‌سازی دستگاه'), findsOneWidget);
     await tester.ensureVisible(find.text('ادامه'));
     await tester.tap(find.text('ادامه'));
     await tester.pumpAndSettle();
-    expect(find.text('نام وای‌فای'), findsOneWidget);
+    expect(find.text('نام شبکهٔ وای‌فای'), findsOneWidget);
     final password = tester.widget<TextField>(find.byType(TextField).at(1));
     expect(password.obscureText, isTrue);
     expect(password.textDirection, TextDirection.ltr);
@@ -1339,17 +1346,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('تغییر نام وسیله'));
+      await tester.tap(find.text('تغییر نام دستگاه'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '   ');
       await tester.tap(find.text('ذخیره'));
       await tester.pumpAndSettle();
-      expect(find.text('یک نام برای وسیله بنویس.'), findsOneWidget);
+      expect(find.text('نام دستگاه را وارد کنید.'), findsOneWidget);
       expect(store.saves, 0);
       await tester.enterText(find.byType(TextField), 'کلید پذیرایی');
       await tester.tap(find.text('ذخیره'));
       await tester.pumpAndSettle();
-      expect(find.text('نام ذخیره نشد. دوباره تلاش کن.'), findsOneWidget);
+      expect(find.text('نام ذخیره نشد. دوباره تلاش کنید.'), findsOneWidget);
       expect(store.device.name, 'Saved switch');
       store.fail = false;
       await tester.tap(find.text('ذخیره'));
@@ -1384,7 +1391,7 @@ void main() {
     await tester.enterText(find.byType(TextField), '   ');
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();
-    expect(find.text('برای همهٔ خروجی‌ها نام بنویس.'), findsOneWidget);
+    expect(find.text('برای هر خروجی یک نام وارد کنید.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'لوستر پذیرایی');
     await tester.tap(find.text('ذخیره'));
     await tester.pumpAndSettle();
@@ -1450,9 +1457,9 @@ void main() {
         tester.widget<OutputPowerTile>(find.byType(OutputPowerTile)).value,
         isFalse,
       );
-      await tester.tap(find.byTooltip('تنظیمات وسیله'));
+      await tester.tap(find.byTooltip('تنظیمات دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('تغییر نام وسیله'));
+      await tester.tap(find.text('تغییر نام دستگاه'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'چراغ پذیرایی');
       await tester.tap(find.text('ذخیره'));
@@ -1511,14 +1518,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       await openDevice(tester);
-      await tester.tap(find.byTooltip('تنظیمات وسیله'));
+      await tester.tap(find.byTooltip('تنظیمات دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('حذف وسیله'));
+      await tester.tap(find.text('حذف دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
       await tester.pumpAndSettle();
       expect(store.removed, isTrue);
-      expect(find.text('این وسیله حذف شده است.'), findsOneWidget);
+      expect(find.text('این دستگاه حذف شده است.'), findsOneWidget);
       controller.events.add(
         const DirectMatterOnOffEvent(nodeId: 7, endpoint: 1, value: false),
       );
@@ -1690,9 +1697,9 @@ void main() {
 
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف وسیله'));
+    await tester.tap(find.text('حذف دستگاه'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
     await tester.pump();
     controller.removal.complete();
     await tester.pumpAndSettle();
@@ -1796,9 +1803,9 @@ void main() {
     await tester.tap(find.text('ساخت اتاق'));
     await tester.pumpAndSettle();
     expect(find.text('پذیرایی'), findsWidgets);
-    expect(find.text('هنوز وسیله‌ای در این اتاق نیست'), findsOneWidget);
+    expect(find.text('هنوز دستگاهی به این اتاق اضافه نکرده‌اید'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('تنظیمات وسیله'));
+    await tester.tap(find.byTooltip('تنظیمات دستگاه'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('تغییر اتاق'));
     await tester.pumpAndSettle();

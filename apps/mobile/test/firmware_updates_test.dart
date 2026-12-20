@@ -194,11 +194,11 @@ void main() {
       await tester.scrollUntilVisible(start, 120);
       await tester.tap(start);
       await tester.pumpAndSettle();
-      expect(find.text('نصب فریم‌ور دستگاه'), findsOneWidget);
+      expect(find.text('به‌روزرسانی دستگاه شروع شود؟'), findsOneWidget);
       expect(matter.announcements, isEmpty);
       await tester.tap(find.text('انصراف'));
       await tester.pumpAndSettle();
-      expect(find.text('نصب فریم‌ور دستگاه'), findsNothing);
+      expect(find.text('به‌روزرسانی دستگاه شروع شود؟'), findsNothing);
       expect(matter.announcements, isEmpty);
       expect(tester.takeException(), isNull);
     },

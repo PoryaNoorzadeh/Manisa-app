@@ -54,7 +54,7 @@ void main() {
     expect(decoded.channelName(11, 1), 'چراغ مطالعه');
     expect(decoded.isSocket(11), isTrue);
     expect(decoded.isSocket(23), isFalse);
-    expect(decoded.productLabel, 'وسیلهٔ ترکیبی');
+    expect(decoded.productLabel, 'دستگاه چندمنظوره');
   });
 
   test('legacy metadata and unknown types never imply a socket or physical gangs', () {

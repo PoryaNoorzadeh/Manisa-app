@@ -78,7 +78,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
       if (mounted) setState(() => _message = error.message);
     } catch (_) {
       if (mounted) {
-        setState(() => _message = 'عملیات به‌روزرسانی انجام نشد.');
+        setState(() => _message = 'به‌روزرسانی کامل نشد. دوباره تلاش کنید.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -141,7 +141,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
         _update = null;
         _download = null;
       });
-      throw const UpdateFailure('این نسخه دیگر برای نصب در دسترس نیست.');
+      throw const UpdateFailure('این نسخه دیگر در دسترس نیست. نسخه‌های جدید را دوباره بررسی کنید.');
     }
     final result = await _channel.invokeMethod<String>('install', {
       'build': update.build,
@@ -152,7 +152,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
     if (result == 'permission' && mounted) {
       setState(
         () => _message =
-            'پس از تأیید مجوز نصب در اندروید، دوباره نصب را انتخاب کن.',
+            'مجوز نصب را در تنظیمات اندروید تأیید کنید و دوباره «نصب به‌روزرسانی» را بزنید.',
       );
     }
   }
@@ -218,7 +218,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
                       ),
                 child: AppText(
                   _download == null
-                      ? 'دریافت نسخهٔ امضاشده'
+                      ? 'دانلود به‌روزرسانی'
                       : 'نصب به‌روزرسانی',
                 ),
               ),

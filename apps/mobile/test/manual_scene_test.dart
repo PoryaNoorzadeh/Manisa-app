@@ -156,7 +156,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('ذخیره'));
       await tester.pumpAndSettle();
-      expect(find.text('سناریو ذخیره نشد. دوباره تلاش کن.'), findsOneWidget);
+      expect(find.text('سناریو ذخیره نشد. دوباره تلاش کنید.'), findsOneWidget);
       expect(find.text('شب'), findsOneWidget);
       expect(store.scenes, isEmpty);
       store.fail = false;

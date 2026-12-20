@@ -89,8 +89,8 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.text('ادامه'));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(find.text('اتصال وسیله'));
-        await tester.tap(find.text('اتصال وسیله'));
+        await tester.ensureVisible(find.text('اتصال دستگاه'));
+        await tester.tap(find.text('اتصال دستگاه'));
         await tester.pump();
         expect(calls, 1);
         expect(find.text('توقف اتصال'), findsOneWidget);
@@ -103,7 +103,7 @@ void main() {
         expect(cancelled, 1);
         if (!alreadyCommissioned) {
           if (holdRetry) await tester.pump(const Duration(seconds: 100));
-          await tester.tap(find.text('اتصال وسیله'));
+          await tester.tap(find.text('اتصال دستگاه'));
           await tester.pump();
           if (holdRetry) {
             await tester.pump(const Duration(seconds: 41));

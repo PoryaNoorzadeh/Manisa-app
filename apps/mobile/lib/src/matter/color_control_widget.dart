@@ -76,7 +76,7 @@ final class _ColorControlState extends State<ColorControl> {
               ),
               if (confirmed != null)
                 Semantics(
-                  label: context.tr('رنگ دریافت‌شده از وسیله'),
+                  label: context.tr('رنگ فعلی دستگاه'),
                   child: Container(
                     key: const ValueKey('confirmed-color'),
                     width: 28,

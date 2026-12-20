@@ -51,7 +51,7 @@ final class _SceneAutomationScreenState extends State<SceneAutomationScreen> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'زمان‌بندی‌ها خوانده نشدند؛ دوباره تلاش کن.');
+        setState(() => _error = 'زمان‌بندی‌ها بارگیری نشدند. دوباره تلاش کنید.');
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -70,7 +70,7 @@ final class _SceneAutomationScreenState extends State<SceneAutomationScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: AppText('زمان‌بندی ذخیره نشد. دوباره تلاش کن.'),
+            content: AppText('زمان‌بندی ذخیره نشد. دوباره تلاش کنید.'),
           ),
         );
       }
@@ -149,7 +149,7 @@ final class _SceneAutomationScreenState extends State<SceneAutomationScreen> {
               ),
               const SizedBox(height: 8),
               const AppText(
-                'برای سناریوهای آماده، روز و ساعت اجرا را مشخص کن.',
+                'روز و ساعت اجرای سناریو را انتخاب کنید.',
               ),
               const SizedBox(height: 20),
               const _ScheduleTrustNotice(),
@@ -168,7 +168,7 @@ final class _SceneAutomationScreenState extends State<SceneAutomationScreen> {
                     child: Padding(
                       padding: EdgeInsets.all(24),
                       child: AppText(
-                        'ابتدا یک سناریو بساز، سپس برای آن زمان تعیین کن.',
+                        'ابتدا یک سناریو بسازید و سپس زمان اجرای آن را مشخص کنید.',
                       ),
                     ),
                   ),
@@ -179,7 +179,7 @@ final class _SceneAutomationScreenState extends State<SceneAutomationScreen> {
                   child: Card(
                     child: Padding(
                       padding: EdgeInsets.all(24),
-                      child: AppText('هنوز زمان‌بندی‌ای نساخته‌ای.'),
+                      child: AppText('هنوز زمان‌بندی‌ای ندارید.'),
                     ),
                   ),
                 ),
@@ -383,7 +383,7 @@ final class _AutomationEditorState extends State<_AutomationEditor> {
       FilledButton(
         onPressed: () {
           if (_weekdays.isEmpty) {
-            setState(() => _error = 'حداقل یک روز را انتخاب کن.');
+            setState(() => _error = 'دست‌کم یک روز را انتخاب کنید.');
             return;
           }
           Navigator.pop(

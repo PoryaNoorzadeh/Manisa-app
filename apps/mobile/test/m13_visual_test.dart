@@ -165,9 +165,13 @@ void main() {
       await tester.tap(find.byTooltip('افزودن'));
       await tester.pumpAndSettle();
       await capture('add-fa');
+      await tester.tap(find.text('افزودن دستگاه'));
+      await tester.pumpAndSettle();
+      expect(find.text('اسکن کد QR'), findsOneWidget);
+      await capture('setup-fa');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('کارها').last);
+      await tester.tap(find.text('روال‌ها').last);
       await tester.pumpAndSettle();
       await capture('tasks-fa');
       await tester.tap(find.text('تنظیمات').last);
@@ -181,6 +185,15 @@ void main() {
       await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
       await capture('home-en');
+      await tester.tap(find.byTooltip('Add'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add device'));
+      await tester.pumpAndSettle();
+      expect(find.text('Code'), findsOneWidget);
+      expect(find.text('Scan QR code'), findsOneWidget);
+      await capture('setup-en');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Settings').last);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('العربية'));
@@ -191,6 +204,13 @@ void main() {
       await tester.tap(find.text('الرئيسية').last);
       await tester.pumpAndSettle();
       await capture('home-ar');
+      await tester.tap(find.byTooltip('إضافة'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('إضافة جهاز'));
+      await tester.pumpAndSettle();
+      expect(find.text('الرمز'), findsOneWidget);
+      expect(find.text('مسح رمز QR'), findsOneWidget);
+      await capture('setup-ar');
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

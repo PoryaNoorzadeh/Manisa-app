@@ -130,6 +130,19 @@ void main() {
       isTrue,
     );
   });
+  test('device counts and sharing countdown read naturally in each locale', () {
+    const fa = ManisaCopy('fa');
+    const en = ManisaCopy('en');
+    const ar = ManisaCopy('ar');
+    expect(fa.text('۱ دستگاه'), '۱ دستگاه');
+    expect(en.text('۱ دستگاه'), '1 device');
+    expect(en.text('۲ دستگاه'), '2 devices');
+    expect(ar.text('۲ دستگاه'), 'الأجهزة: ٢');
+    expect(ar.text('۳ اتاق'), 'الغرف: ٣');
+    expect(en.text('زمان باقی‌مانده: ۱۲ ثانیه'), 'Time left: 12 s');
+    expect(ar.text('زمان باقی‌مانده: ۱۲ ثانیه'), 'الوقت المتبقي: ١٢ ث');
+    expect(en.text('نام سفارشی ۲'), 'نام سفارشی ۲');
+  });
   test(
     'generated copy translates counts and weekdays while preserving names',
     () {

@@ -315,11 +315,11 @@ void main() {
       fake.pending = Completer<Map<int, DirectSensorMeasurement>>();
       await tester.tap(find.byTooltip('بررسی وضعیت'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('تنظیمات وسیله'));
+      await tester.tap(find.byTooltip('تنظیمات دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('حذف وسیله'));
+      await tester.tap(find.text('حذف دستگاه'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+      await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
       await tester.pumpAndSettle();
       fake.pending!.complete(<int, DirectSensorMeasurement>{2: fake.value});
       fake.events.add(
@@ -655,12 +655,12 @@ void main() {
       expect(find.text('۴۵٪'), findsOneWidget);
       expect(find.byType(OutputPowerTile), findsNothing);
       expect(find.text('۰ خروجی'), findsNothing);
-      expect(find.text('دریافت کنترل‌های وسیله'), findsNothing);
+      expect(find.text('بررسی کنترل‌های دستگاه'), findsNothing);
       expect(store.device.sensorCapabilities[2], <SensorMetric>{
         temperature,
         humidity,
       });
-      await tester.tap(find.byTooltip('تنظیمات وسیله'));
+      await tester.tap(find.byTooltip('تنظیمات دستگاه'));
       await tester.pumpAndSettle();
       expect(find.text('نام خروجی‌ها'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -844,11 +844,11 @@ void main() {
     fake.pending = Completer<Map<int, DirectSensorMeasurement>>();
     await tester.tap(find.byTooltip('بررسی وضعیت'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('تنظیمات وسیله'));
+    await tester.tap(find.byTooltip('تنظیمات دستگاه'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف وسیله'));
+    await tester.tap(find.text('حذف دستگاه'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'حذف وسیله'));
+    await tester.tap(find.widgetWithText(FilledButton, 'حذف دستگاه'));
     await tester.pumpAndSettle();
     expect(store.removed, isTrue);
     fake.pending!.complete(<int, DirectSensorMeasurement>{

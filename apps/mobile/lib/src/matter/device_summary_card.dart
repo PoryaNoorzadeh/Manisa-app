@@ -169,7 +169,7 @@ final class DeviceSummaryCard extends StatelessWidget {
                                               color: ManisaColors.warning,
                                             ),
                                             AppText(
-                                              'نیاز به به‌روزرسانی',
+                                              'آخرین مقدار ثبت‌شده',
                                               style: TextStyle(
                                                 color: ManisaColors.warning,
                                               ),
@@ -203,7 +203,7 @@ final class DeviceSummaryCard extends StatelessWidget {
                   onPressed: onOpen,
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                  label: const AppText('کنترل وسیله'),
+                  label: const AppText('کنترل دستگاه'),
                 ),
                 if (unavailable || errorMessage != null)
                   TextButton(

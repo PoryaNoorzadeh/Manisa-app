@@ -33,7 +33,7 @@ void main() {
   test('error UI never echoes platform details or credentials', () {
     final error = PlatformException(code: 'unknown', message: 'secret-password');
     expect(onboardingError(error), isNot(contains('secret-password')));
-    expect(onboardingError(PlatformException(code: 'device_mismatch')), contains('متعلق'));
+    expect(onboardingError(PlatformException(code: 'device_mismatch')), contains('تعلق ندارد'));
   });
 
   testWidgets('sharing requires explicit action and displays temporary QR', (tester) async {
@@ -52,7 +52,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(calls, 1);
-    expect(find.textContaining('اعتبار کد'), findsOneWidget);
+    expect(find.textContaining('زمان باقی‌مانده'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(tester.takeException(), isNull);
   });

@@ -20,8 +20,8 @@ Future<void> showFirmwareNotification(
 ) => channel.invokeMethod<void>('notifyFirmware', {
   'nodeId': device.nodeId,
   'digest': update.digest,
-  'title': copy.text('نسخهٔ جدید دستگاه آماده است'),
-  'body': '${device.name} · ${update.version}',
+  'title': copy.text('به‌روزرسانی دستگاه در دسترس است'),
+  'body': '${device.name} · ${copy.text('نسخهٔ جدید')} ${update.version}',
 });
 
 Future<void> checkFirmwareInBackground() async {

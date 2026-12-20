@@ -55,7 +55,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
       if (mounted) setState(() => _scenes = value);
     } catch (_) {
       if (mounted)
-        setState(() => _error = 'سناریوها خوانده نشدند؛ دوباره تلاش کن.');
+        setState(() => _error = 'سناریوها بارگیری نشدند. دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -144,7 +144,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
       if (!saved && mounted)
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: AppText('حذف سناریو ذخیره نشد. دوباره تلاش کن.'),
+            content: AppText('سناریو حذف نشد. دوباره تلاش کنید.'),
           ),
         );
     }
@@ -199,7 +199,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                   ),
                   const SizedBox(height: 8),
                   const AppText(
-                    'وضعیت خروجی‌ها، شدت نور و رنگ را ذخیره کن و نتیجهٔ واقعی هرکدام را ببین.',
+                    'در سناریو، روشن یا خاموش بودن خروجی‌ها، شدت نور و رنگ را ذخیره کنید.',
                   ),
                   const SizedBox(height: 20),
                   if (_error != null) ...<Widget>[
@@ -221,10 +221,10 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                               color: ManisaColors.teal,
                             ),
                             SizedBox(height: 12),
-                            AppText('هنوز سناریویی نساخته‌ای.'),
+                            AppText('هنوز سناریویی نساخته‌اید.'),
                             SizedBox(height: 4),
                             AppText(
-                              'برای نمونه، چراغ‌های موردنیاز مطالعه را در یک سناریو ذخیره کن.',
+                              'مثلاً برای روشن‌کردن چراغ‌های مطالعه، یک سناریو بسازید.',
                             ),
                           ],
                         ),
@@ -239,7 +239,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                       child: Padding(
                         padding: EdgeInsets.all(14),
                         child: AppText(
-                          'در حال اجرا؛ نتیجهٔ هر خروجی بررسی می‌شود…',
+                          'در حال اجرا و بررسی وضعیت خروجی‌ها…',
                         ),
                       ),
                     ),
@@ -310,7 +310,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                                   ) ==
                                   true)
                                 const AppText(
-                                  'برای نتیجهٔ نامشخص، ممکن است فرمان اجرا شده باشد. تلاش مجدد همان تنظیمات ذخیره‌شده را درخواست می‌کند.',
+                                  'ممکن است بعضی فرمان‌ها اجرا شده باشند. با تلاش دوباره، همان تنظیمات دوباره به دستگاه فرستاده می‌شود.',
                                 ),
                             ],
                           ),
@@ -379,7 +379,7 @@ final class _SceneEditorState extends State<_SceneEditor> {
         context: context,
         builder: (context) => AlertDialog(
           title: const AppText('تغییرات ذخیره نشده‌اند'),
-          content: const AppText('می‌خواهی بدون ذخیرهٔ این تغییرات خارج شوی؟'),
+          content: const AppText('بدون ذخیرهٔ تغییرات خارج می‌شوید؟'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -437,7 +437,7 @@ final class _SceneEditorState extends State<_SceneEditor> {
       } else {
         setState(() {
           _saving = false;
-          _error = 'سناریو ذخیره نشد. دوباره تلاش کن.';
+          _error = 'سناریو ذخیره نشد. دوباره تلاش کنید.';
         });
       }
     } on FormatException {
@@ -641,7 +641,7 @@ final class _SceneEditorState extends State<_SceneEditor> {
               ),
             ] else ...[
               const AppText(
-                'خروجی‌هایی را انتخاب کن که با این سناریو تغییر می‌کنند.',
+                'خروجی‌هایی را انتخاب کنید که این سناریو کنترل می‌کند.',
               ),
               if (available.isEmpty)
                 const Padding(

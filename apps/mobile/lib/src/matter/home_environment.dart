@@ -124,7 +124,7 @@ class HomeEnvironment extends StatelessWidget {
                                   color: ManisaColors.warning,
                                 ),
                                 AppText(
-                                  'نیاز به به‌روزرسانی',
+                                  'آخرین مقدار ثبت‌شده',
                                   style: TextStyle(
                                     color: ManisaColors.warning,
                                     fontSize: 11,

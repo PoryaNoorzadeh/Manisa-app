@@ -26,14 +26,14 @@ const onboardingChannel = MethodChannel('com.manisa/matter/methods');
 String onboardingError(Object error) {
   if (error is PlatformException) {
     switch (error.code) {
-      case 'permission_denied': return 'دسترسی جست‌وجو داده نشد؛ آن را در تنظیمات گوشی فعال کن.';
-      case 'wifi_disabled': return 'وای‌فای و موقعیت گوشی را روشن کن و دوباره جست‌وجو کن.';
-      case 'bluetooth_disabled': return 'بلوتوث گوشی را روشن کن.';
-      case 'nfc_unavailable': return 'NFC در دسترس نیست؛ آن را روشن کن یا از QR استفاده کن.';
+      case 'permission_denied': return 'برای جست‌وجو، مجوز لازم را در تنظیمات گوشی فعال کنید.';
+      case 'wifi_disabled': return 'وای‌فای و موقعیت مکانی را روشن کنید و دوباره جست‌وجو کنید.';
+      case 'bluetooth_disabled': return 'بلوتوث گوشی را روشن کنید.';
+      case 'nfc_unavailable': return 'NFC در دسترس نیست. آن را روشن کنید یا کد QR را اسکن کنید.';
       case 'invalid_nfc': return 'تگ باید حاوی کد اتصال Matter باشد.';
-      case 'device_mismatch': return 'کد اتصال متعلق به وسیلهٔ انتخاب‌شده نیست.';
+      case 'device_mismatch': return 'کد اتصال به دستگاه انتخاب‌شده تعلق ندارد. کد روی همان دستگاه را اسکن کنید.';
       case 'discovery_cancelled': return 'جست‌وجو لغو شد.';
     }
   }
-  return 'عملیات کامل نشد؛ اتصال و دسترسی‌ها را بررسی کن و دوباره تلاش کن.';
+  return 'این مرحله کامل نشد. اتصال و مجوزهای برنامه را بررسی کنید و دوباره تلاش کنید.';
 }

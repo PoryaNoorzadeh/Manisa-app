@@ -63,7 +63,7 @@ final class FirmwareEnrollment {
       info.requestorEndpoint != null;
 }
 
-const _waitingForInstallation = 'در انتظار دریافت و نصب نسخه روی دستگاه…';
+const _waitingForInstallation = 'در انتظار تکمیل دریافت و نصب روی دستگاه…';
 
 typedef _PendingFirmware = ({int build, String version, int deadline});
 
@@ -182,7 +182,7 @@ final class FirmwareUpdates extends ChangeNotifier {
       final installed = await _read(nodeId);
       if (!enrollment.matches(installed)) {
         throw const UpdateFailure(
-          'اطلاعات ثبت با سخت‌افزار این دستگاه سازگار نیست.',
+          'کد ثبت با این مدل دستگاه سازگار نیست. کد مخصوص این دستگاه را بررسی کنید.',
         );
       }
       await _recordBuild(nodeId, null);
@@ -218,7 +218,7 @@ final class FirmwareUpdates extends ChangeNotifier {
   ) {
     if (!enrollment.matches(installed)) {
       throw const UpdateFailure(
-        'شناسهٔ سخت‌افزار یا قابلیت OTA دستگاه تأیید نشد.',
+        'سازگاری این دستگاه با به‌روزرسانی تأیید نشد.',
       );
     }
     return client.checkFirmware(
@@ -275,12 +275,12 @@ final class FirmwareUpdates extends ChangeNotifier {
     state.available = current;
     if (current == null || !expected.matches(current)) {
       throw const UpdateFailure(
-        'نسخهٔ قابل نصب تغییر کرده است. دوباره توضیحات نسخه را بررسی کنید.',
+        'نسخهٔ جدید تغییر کرده است. پیش از نصب، تغییرات نسخه را دوباره بخوانید.',
       );
     }
     if (!installed.canAnnounce) {
       throw const UpdateFailure(
-        'دستگاه هنوز یک به‌روزرسانی دیگر را پردازش می‌کند.',
+        'دستگاه در حال نصب یا آماده‌سازی به‌روزرسانی دیگری است.',
       );
     }
     if (_disposed || !active()) return;
@@ -323,7 +323,7 @@ final class FirmwareUpdates extends ChangeNotifier {
       state._pending = null;
       state.available = current;
       throw const UpdateFailure(
-        'درخواست به‌روزرسانی پذیرفته نشد. اتصال دستگاه و ارائه‌دهنده را بررسی کنید.',
+        'دستگاه درخواست به‌روزرسانی را نپذیرفت. اتصال دستگاه را بررسی کنید.',
       );
     }
   });
@@ -342,7 +342,7 @@ final class FirmwareUpdates extends ChangeNotifier {
           installed.version == expected.version) {
         await _storage.delete(key: pendingKey(client.config, nodeId));
         state._pending = null;
-        state.status = 'نسخهٔ جدید روی دستگاه تأیید شد.';
+        state.status = 'نصب نسخهٔ جدید روی دستگاه تأیید شد.';
         return;
       }
       if (installed.build >= expected.build ||
@@ -359,7 +359,7 @@ final class FirmwareUpdates extends ChangeNotifier {
       await _storage.delete(key: pendingKey(client.config, nodeId));
       state._pending = null;
       state.status =
-          'نصب نسخهٔ جدید تأیید نشد. پس از اتصال دستگاه، دوباره بررسی کنید.';
+          'نصب تأیید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخهٔ جدید» را بزنید.';
     }
   }
 

@@ -49,7 +49,9 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: AppText('اطلاعات ثبت به‌روزرسانی معتبر نیست.'),
+            content: AppText(
+              'کد ثبت معتبر نیست. آن را بررسی کنید و دوباره وارد کنید.',
+            ),
           ),
         );
       }
@@ -67,9 +69,9 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
       context: context,
       builder: (context) => AlertDialog(
         scrollable: true,
-        title: const AppText('نصب فریم‌ور دستگاه'),
+        title: const AppText('به‌روزرسانی دستگاه شروع شود؟'),
         content: const AppText(
-          'در طول نصب دستگاه را روشن نگه دارید. ممکن است دستگاه موقتاً از دسترس خارج شود و دوباره راه‌اندازی شود.',
+          'دستگاه را تا پایان نصب روشن نگه دارید. ممکن است هنگام راه‌اندازی دوباره، اتصال آن برای مدتی قطع شود.',
         ),
         actions: [
           TextButton(
@@ -97,7 +99,11 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: AppText('تنظیم اعلان در دسترس نیست.')),
+          const SnackBar(
+            content: AppText(
+              'تنظیم اعلان‌ها باز نشد. اعلان‌های مانیسا را در تنظیمات گوشی بررسی کنید.',
+            ),
+          ),
         );
       }
     }
@@ -140,7 +146,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                       const SizedBox(height: 12),
                       if (installed != null)
                         _FirmwareVersion(
-                          label: 'نسخهٔ فعلی',
+                          label: 'نسخهٔ نصب‌شده',
                           version: installed.version,
                           buildNumber: installed.build,
                         ),
@@ -186,13 +192,11 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
               ),
             if (!state.enrolled) ...[
               const SizedBox(height: 12),
-              const AppText(
-                'برای دریافت نسخه‌های این دستگاه، اطلاعات ثبت را از پشتیبانی مانیسا بگیرید.',
-              ),
+              const AppText('کد ثبت این دستگاه را از پشتیبانی مانیسا بگیرید.'),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: state.busy ? null : _enroll,
-                child: const AppText('ثبت دستگاه برای به‌روزرسانی'),
+                child: const AppText('ثبت دستگاه برای دریافت به‌روزرسانی'),
               ),
             ],
             if (release != null) ...[
@@ -236,13 +240,13 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                   children: [
                     ListTile(
                       leading: const Icon(Icons.notifications_none_rounded),
-                      title: const AppText('فعال کردن اعلان‌های دستگاه'),
+                      title: const AppText('فعال‌کردن اعلان‌های به‌روزرسانی'),
                       onTap: _enableNotifications,
                     ),
                     const Divider(indent: 16, endIndent: 16),
                     ListTile(
                       leading: const Icon(Icons.link_off_rounded),
-                      title: const AppText('حذف ثبت به‌روزرسانی'),
+                      title: const AppText('لغو ثبت برای دریافت به‌روزرسانی'),
                       onTap: state.busy || state.pending
                           ? null
                           : () => widget.updates.forget(widget.nodeId),
@@ -316,7 +320,7 @@ class _FirmwareEnrollmentDialogState extends State<_FirmwareEnrollmentDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const AppText('اطلاعات ثبت به‌روزرسانی'),
+    title: const AppText('ثبت دستگاه برای دریافت به‌روزرسانی'),
     content: TextField(
       controller: _text,
       obscureText: true,

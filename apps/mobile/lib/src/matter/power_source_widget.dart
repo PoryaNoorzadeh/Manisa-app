@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../core/persian_digits.dart';
 import '../design/manisa_localization.dart';
 import 'direct_matter_controller.dart';
 import 'power_source.dart';
@@ -83,6 +82,7 @@ final class _PowerSourcePanelState extends State<PowerSourcePanel>
   @override
   Widget build(BuildContext context) {
     if (_sources?.isEmpty == true && !_error) return const SizedBox.shrink();
+    final copy = ManisaCopy.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
@@ -93,15 +93,19 @@ final class _PowerSourcePanelState extends State<PowerSourcePanel>
             const AppText('در حال دریافت اطلاعات تغذیه…'),
           for (final entry
               in (_sources ?? <int, PowerSource>{}).entries) ...<Widget>[
-            AppText(
-              '${entry.value.kind} — ${entry.value.status}'
-              '${_sources!.length > 1 ? ' (منبع ${toPersianDigits(entry.key)})' : ''}',
+            Text(
+              '${copy.text(entry.value.kind)} · ${copy.text(entry.value.status)}'
+              '${_sources!.length > 1 ? ' (${copy.text('منبع')} ${copy.number(entry.key)})' : ''}',
             ),
             if (entry.value.battery) ...<Widget>[
               if (entry.value.values.containsKey('percent'))
-                AppText('شارژ باتری: ${entry.value.percentage}'),
+                Text(
+                  '${copy.text('شارژ باتری')}: ${copy.text(entry.value.percentage)}',
+                ),
               if (entry.value.values.containsKey('chargeLevel'))
-                AppText('سطح باتری: ${entry.value.chargeLevel}'),
+                Text(
+                  '${copy.text('سطح باتری')}: ${copy.text(entry.value.chargeLevel)}',
+                ),
               if (entry.value.values.containsKey('chargeState'))
                 AppText(entry.value.chargeState),
               if (entry.value.values['replacementNeeded'] == true)
@@ -116,9 +120,11 @@ final class _PowerSourcePanelState extends State<PowerSourcePanel>
               ),
           ],
           if (_sources?.isNotEmpty == true)
-            const AppText('مقادیر مربوط به آخرین دریافت هستند.'),
+            const AppText('آخرین مقادیر ثبت‌شده نمایش داده می‌شوند.'),
           if (_error)
-            const AppText('اطلاعات تازهٔ تغذیه دریافت نشد؛ دوباره تلاش کن.'),
+            const AppText(
+              'وضعیت تازهٔ برق یا باتری دریافت نشد. دوباره تلاش کنید.',
+            ),
           TextButton(
             onPressed: _busy ? null : _read,
             child: AppText(_busy ? 'در حال دریافت…' : 'به‌روزرسانی تغذیه'),

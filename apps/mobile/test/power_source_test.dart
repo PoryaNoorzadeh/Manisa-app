@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('به‌روزرسانی تغذیه'));
     await tester.pumpAndSettle();
     expect(find.text('شارژ باتری: ۰٪'),findsOneWidget);
-    expect(find.textContaining('اطلاعات تازهٔ تغذیه دریافت نشد'),findsOneWidget);
+    expect(find.textContaining('وضعیت تازهٔ برق یا باتری دریافت نشد'),findsOneWidget);
     await tester.tap(find.text('به‌روزرسانی تغذیه'));
     await tester.pumpAndSettle();
     expect(find.text('باتری و تغذیه'),findsNothing);

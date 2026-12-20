@@ -44,17 +44,14 @@ final class SensorMeasurementPanel extends StatelessWidget {
                 textDirection:
                     isBinarySensor(metric) ||
                         observation?.values[metric] == null
-                    ? TextDirection.rtl
+                    ? Directionality.of(context)
                     : TextDirection.ltr,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               trailing: observation?.isStale(metric, now) == true
-                  ? const Tooltip(
-                      message: 'آخرین مقدار؛ نیاز به به‌روزرسانی',
-                      child: Icon(
-                        Icons.update,
-                        semanticLabel: 'نیاز به به‌روزرسانی',
-                      ),
+                  ? Tooltip(
+                      message: context.tr('آخرین مقدار ثبت‌شده'),
+                      child: const Icon(Icons.update),
                     )
                   : null,
             ),
@@ -64,7 +61,7 @@ final class SensorMeasurementPanel extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const AppText('نیاز به به‌روزرسانی'),
+              const AppText('آخرین مقدار ثبت‌شده'),
               TextButton(
                 onPressed: onRefresh,
                 child: const AppText('دریافت دوباره'),

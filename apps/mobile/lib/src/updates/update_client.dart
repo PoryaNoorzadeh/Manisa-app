@@ -181,7 +181,7 @@ class SignedUpdate {
         }, download);
       }
     }
-    throw const UpdateFailure('مشخصات نسخه با مقصد به‌روزرسانی سازگار نیست.');
+    throw const UpdateFailure('این به‌روزرسانی سازگار نیست.');
   }
 
   bool matches(SignedUpdate other) =>

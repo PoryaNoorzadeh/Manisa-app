@@ -90,18 +90,18 @@ class _DeviceShareScreenState extends State<DeviceShareScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const AppText('اشتراک‌گذاری وسیله')),
+    appBar: AppBar(title: const AppText('اشتراک‌گذاری دستگاه')),
     body: ListView(
       padding: const EdgeInsets.all(24),
       children: [
         Text(widget.name, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 16),
         const AppText(
-          'فقط به فرد مورد اعتماد نشان بده؛ گوشی دوم دسترسی مستقل کنترل این وسیله را می‌گیرد.',
+          'کد را فقط به فرد مورد اعتماد نشان دهید. او می‌تواند از گوشی خودش دستگاه را کنترل کند.',
         ),
         const SizedBox(height: 12),
         const AppText(
-          'هر دو گوشی را به شبکهٔ خانه وصل کن. در گوشی دوم «افزودن وسیله» و سپس «وسیلهٔ اشتراکی» را انتخاب و این QR را اسکن کن.',
+          'هر دو گوشی را به شبکهٔ خانه وصل کنید. در گوشی دوم، «افزودن دستگاه» و سپس «دستگاه اشتراکی» را انتخاب کنید و کد را اسکن کنید.',
         ),
         const SizedBox(height: 24),
         if (_qr != null && _seconds > 0) ...[
@@ -114,7 +114,9 @@ class _DeviceShareScreenState extends State<DeviceShareScreen>
           ),
           const SizedBox(height: 16),
           Center(
-            child: AppText('اعتبار کد: ${toPersianDigits(_seconds)} ثانیه'),
+            child: AppText(
+              'زمان باقی‌مانده: ${toPersianDigits(_seconds)} ثانیه',
+            ),
           ),
         ] else
           FilledButton.icon(
@@ -136,7 +138,7 @@ class _DeviceShareScreenState extends State<DeviceShareScreen>
           ),
         const SizedBox(height: 24),
         const AppText(
-          'بستن صفحه دسترسی فرد اضافه‌شده را لغو نمی‌کند. کد حداکثر ۳ دقیقه معتبر است؛ مدیریت و حذف دسترسی از گوشی دوم انجام می‌شود.',
+          'کد تا ۳ دقیقه معتبر است. دسترسی با بستن این صفحه باقی می‌ماند و از گوشی دوم مدیریت یا حذف می‌شود.',
         ),
       ],
     ),

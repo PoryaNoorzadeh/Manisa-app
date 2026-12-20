@@ -41,7 +41,7 @@ final class DirectMatterDevice {
     }
     if (onOffEndpoints.isEmpty) return 'در انتظار شناسایی قابلیت‌ها';
     if (onOffEndpoints.every(isSocket)) return 'پریز هوشمند';
-    if (onOffEndpoints.any(isSocket)) return 'وسیلهٔ ترکیبی';
+    if (onOffEndpoints.any(isSocket)) return 'دستگاه چندمنظوره';
     // The number of OnOff endpoints does not prove physical switch gangs.
     return onOffEndpoints.length == 1
         ? 'کنترل تک‌خروجی'

@@ -30,7 +30,7 @@ final class DeviceDetailScreen extends StatelessWidget {
         key: const ValueKey('device-detail-screen'),
         appBar: AppBar(
           leading: const BackButton(key: ValueKey('device-detail-back')),
-          title: const AppText('کنترل وسیله'),
+          title: const AppText('کنترل دستگاه'),
           actions: [
             if (device != null)
               RefreshAction(
@@ -47,7 +47,7 @@ final class DeviceDetailScreen extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const AppText('این وسیله حذف شده است.'),
+                      const AppText('این دستگاه حذف شده است.'),
                       TextButton(
                         onPressed: () => Navigator.pop(context),
                         child: const AppText('بازگشت به خانه'),

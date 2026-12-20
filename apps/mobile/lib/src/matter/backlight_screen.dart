@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/persian_digits.dart';
 import '../design/color_wheel.dart';
 import '../design/manisa_brand.dart';
 import '../design/manisa_localization.dart';
@@ -47,7 +48,7 @@ class _BacklightScreenState extends State<BacklightScreen> {
         });
     } catch (_) {
       if (mounted)
-        setState(() => _error = 'خواندن تنظیمات انجام نشد. دوباره تلاش کن.');
+        setState(() => _error = 'تنظیمات بارگیری نشد. دوباره تلاش کنید.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -64,7 +65,7 @@ class _BacklightScreenState extends State<BacklightScreen> {
       return true;
     } catch (_) {
       if (mounted)
-        setState(() => _error = 'ذخیرهٔ تنظیمات انجام نشد. دوباره تلاش کن.');
+        setState(() => _error = 'تنظیمات ذخیره نشد. دوباره تلاش کنید.');
       return false;
     }
   }
@@ -98,7 +99,9 @@ class _BacklightScreenState extends State<BacklightScreen> {
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
-                const AppText('خروجی‌های نور پس‌زمینه را مشخص کن.'),
+                const AppText(
+                  'خروجی‌های مربوط به نور پس‌زمینه را انتخاب کنید.',
+                ),
                 const SizedBox(height: 12),
                 Expanded(
                   child: ListView(
@@ -107,7 +110,9 @@ class _BacklightScreenState extends State<BacklightScreen> {
                         CheckboxListTile(
                           value: selected.contains(target.key),
                           title: Text(target.device.name),
-                          subtitle: AppText('خروجی ${target.endpoint}'),
+                          subtitle: AppText(
+                            'خروجی ${toPersianDigits(target.endpoint)}',
+                          ),
                           onChanged: (value) => update(() {
                             value == true
                                 ? selected.add(target.key)
@@ -388,14 +393,14 @@ class _BacklightScreenState extends State<BacklightScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: const SwitchBacklightIcon(),
                     title: const AppText('انتخاب کلیدها'),
-                    subtitle: Text(
-                      copy.count(targets.length, 'خروجی', 'outputs', 'مخارج'),
+                    subtitle: AppText(
+                      '${toPersianDigits(targets.length)} خروجی',
                     ),
                     trailing: const Icon(Icons.chevron_right_rounded),
                     onTap: _working ? null : _choose,
                   ),
                   const AppText(
-                    'رنگ فقط با لمس «اعمال رنگ» به کلیدها ارسال می‌شود.',
+                    'برای فرستادن رنگ به کلیدها، «اعمال رنگ» را بزنید.',
                   ),
                   const SizedBox(height: 20),
                   if (_working) const LinearProgressIndicator(),
@@ -422,7 +427,7 @@ class _BacklightScreenState extends State<BacklightScreen> {
                         ? null
                         : () => _apply(),
                     child: AppText(
-                      _working ? 'اعمال رنگ در حال انجام است…' : 'اعمال رنگ',
+                      _working ? 'در حال اعمال رنگ…' : 'اعمال رنگ',
                     ),
                   ),
                   if (failures > 0)
