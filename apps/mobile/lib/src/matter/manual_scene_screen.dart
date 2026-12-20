@@ -442,7 +442,7 @@ final class _SceneEditorState extends State<_SceneEditor> {
       }
     } on FormatException {
       if (mounted)
-        setState(() => _error = 'نام و بین یک تا ۳۲ خروجی انتخاب کن.');
+        setState(() => _error = 'نام سناریو را وارد کنید و ۱ تا ۳۲ خروجی انتخاب کنید.');
     }
   }
 

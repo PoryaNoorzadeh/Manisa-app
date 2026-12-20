@@ -135,7 +135,7 @@ final class ManisaCopy {
           : '$arabicLabel: $digits';
     }
     final room = RegExp(
-      r'^اتاق «(.+)» حذف شود؟(?: ([۰-۹0-9]+) وسیله به بخش «بدون اتاق» منتقل می‌شود\.)?$',
+      r'^اتاق «(.+)» حذف شود؟(?: ([۰-۹0-9]+) دستگاه به بخش «بدون اتاق» منتقل می‌شود\.)?$',
     ).firstMatch(source);
     if (room != null) {
       final count = room.group(2);
@@ -1135,8 +1135,8 @@ final class ManisaCopy {
       "مثلاً، المخرج 1 لغرفة الطفل",
     ],
     "مصرف برق": ["Energy usage", "استهلاك الكهرباء"],
-    "نام و بین یک تا ۳۲ خروجی انتخاب کن.": [
-      "Add a name and choose 1 to 32 outputs.",
+    "نام سناریو را وارد کنید و ۱ تا ۳۲ خروجی انتخاب کنید.": [
+      "Enter a scene name and choose 1 to 32 outputs.",
       "أدخل اسمًا واختر من 1 إلى 32 مخرجًا.",
     ],
     "نتیجه نامشخص": ["Unconfirmed result", "نتيجة غير مؤكدة"],

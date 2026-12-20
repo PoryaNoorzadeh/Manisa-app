@@ -149,7 +149,7 @@ void main() {
       const copy = ManisaCopy('en');
       expect(
         copy.text(
-          'اتاق «خانه ۱۲» حذف شود؟ ۲ وسیله به بخش «بدون اتاق» منتقل می‌شود.',
+          'اتاق «خانه ۱۲» حذف شود؟ ۲ دستگاه به بخش «بدون اتاق» منتقل می‌شود.',
         ),
         'Delete room “خانه ۱۲”? 2 devices will move to No room.',
       );

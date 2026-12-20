@@ -1782,7 +1782,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
         content: AppText(
           assignedCount == 0
               ? 'اتاق «${room.name}» حذف شود؟'
-              : 'اتاق «${room.name}» حذف شود؟ ${toPersianDigits(assignedCount)} وسیله به بخش «بدون اتاق» منتقل می‌شود.',
+              : 'اتاق «${room.name}» حذف شود؟ ${toPersianDigits(assignedCount)} دستگاه به بخش «بدون اتاق» منتقل می‌شود.',
         ),
         actions: <Widget>[
           TextButton(
