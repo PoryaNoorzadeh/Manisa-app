@@ -8,6 +8,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../core/persian_digits.dart';
 import '../design/loading_feedback.dart';
 import '../design/manisa_brand.dart';
+import '../design/manisa_icon_tile.dart';
 import '../design/manisa_localization.dart';
 import '../design/manisa_theme.dart';
 import '../design/output_power_tile.dart';
@@ -2259,16 +2260,21 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
         builder: (context) => Scaffold(
           appBar: AppBar(title: const AppText('به‌روزرسانی دستگاه‌ها')),
           body: ListenableBuilder(
-            listenable: _deviceViewChanges,
+            listenable: Listenable.merge([
+              _deviceViewChanges,
+              _firmwareUpdates,
+            ]),
             builder: (context, _) {
               final updates = _firmwareUpdates;
               return ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 children: [
                   if (_devices.isEmpty)
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.devices_other_outlined),
+                        leading: const ManisaIconTile(
+                          Icons.devices_other_outlined,
+                        ),
                         title: const AppText(
                           'هنوز دستگاهی در این نصب اضافه نشده است.',
                         ),
@@ -2279,24 +2285,43 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                   else if (updates == null)
                     const Card(
                       child: ListTile(
-                        leading: Icon(Icons.info_outline),
+                        leading: ManisaIconTile(Icons.info_outline),
                         title: AppText(
                           'سرویس به‌روزرسانی دستگاه در این نسخه تنظیم نشده است.',
                         ),
                       ),
                     )
                   else
-                    for (final device in _devices)
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.system_update_alt),
-                          title: Text(device.name),
-                          trailing: const Icon(Icons.chevron_left_rounded),
-                          onTap: _controllerReady && _canUpdate(device.nodeId)
-                              ? () => _openFirmware(device, updates)
-                              : null,
-                        ),
+                    for (final device in _devices) ...[
+                      Builder(
+                        builder: (context) {
+                          final state = updates.of(device.nodeId);
+                          final available = state.available != null;
+                          return Card(
+                            color: available
+                                ? ManisaColors.softMint
+                                : ManisaColors.surface,
+                            child: ListTile(
+                              leading: const ManisaIconTile(
+                                Icons.system_update_alt_rounded,
+                              ),
+                              title: Text(device.name),
+                              subtitle: state.pending
+                                  ? const AppText('بررسی وضعیت نصب')
+                                  : available
+                                  ? const AppText('نسخهٔ جدید دستگاه آماده است')
+                                  : null,
+                              trailing: const Icon(Icons.chevron_right_rounded),
+                              onTap:
+                                  _controllerReady && _canUpdate(device.nodeId)
+                                  ? () => _openFirmware(device, updates)
+                                  : null,
+                            ),
+                          );
+                        },
                       ),
+                      const SizedBox(height: 8),
+                    ],
                 ],
               );
             },
@@ -2338,16 +2363,28 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (updates != null)
-                  ListTile(
-                    leading: const Icon(Icons.system_update_alt),
-                    title: const AppText('به‌روزرسانی دستگاه'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: _controllerReady
-                        ? () => _openFirmware(device, updates)
-                        : null,
-                  ),
                 _deviceControls(context, device),
+                if (updates != null) ...[
+                  const SizedBox(height: 12),
+                  ListenableBuilder(
+                    listenable: updates,
+                    builder: (context, _) => Card(
+                      child: ListTile(
+                        leading: const ManisaIconTile(
+                          Icons.system_update_alt_rounded,
+                        ),
+                        title: const AppText('به‌روزرسانی دستگاه'),
+                        subtitle: updates.of(device.nodeId).available == null
+                            ? null
+                            : const AppText('نسخهٔ جدید دستگاه آماده است'),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: _controllerReady && _canUpdate(device.nodeId)
+                            ? () => _openFirmware(device, updates)
+                            : null,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             );
           },
@@ -2430,16 +2467,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       onOpen: () => _openDevice(device.nodeId),
       onRefresh: () => _refreshDevice(device),
       menu: PopupMenuButton<String>(
-        icon: Icon(
-          Icons.more_horiz,
-          color:
-              !unavailable &&
-                  device.onOffEndpoints.any(
-                    (e) => _states[_stateKey(device.nodeId, e)] == true,
-                  )
-              ? const Color(0xFFBEC7DC)
-              : ManisaColors.mutedInk,
-        ),
+        icon: const Icon(Icons.more_horiz, color: ManisaColors.mutedInk),
         tooltip: context.tr('تنظیمات وسیله'),
         onSelected: (value) {
           if (value == 'rename') _renameDevice(device);
@@ -2579,6 +2607,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: ChoiceChip(
                 selected: selected == item.$1,
+                showCheckmark: true,
                 label: item.$1 == null || item.$1 == 'unassigned'
                     ? AppText(item.$2)
                     : Text(item.$2),
@@ -2617,6 +2646,92 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                     difference <= 4 ||
                     difference >= 356);
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _homeHeader(BuildContext context) {
+    final refreshing = _initializing || _visibleRefreshingNodes.any(_canUpdate);
+    final lastCheck = _lastCheck;
+    final status = _initializing
+        ? 'در حال آماده‌سازی ارتباط…'
+        : refreshing
+        ? 'در حال دریافت وضعیت خانه'
+        : lastCheck != null
+        ? 'آخرین بررسی: ${toPersianDigits('${lastCheck.hour.toString().padLeft(2, '0')}:${lastCheck.minute.toString().padLeft(2, '0')}')}'
+        : null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(22),
+        gradient: const LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [ManisaColors.ink, ManisaColors.tealPressed],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 12, 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _homeProfile.name == ManisaHomeProfile.defaultName
+                        ? context.tr(_homeProfile.name)
+                        : _homeProfile.name,
+                    style: Theme.of(context).textTheme.headlineLarge
+                        ?.copyWith(color: Colors.white),
+                  ),
+                  if (status != null) ...[
+                    const SizedBox(height: 4),
+                    Semantics(
+                      liveRegion: true,
+                      child: AppText(
+                        status,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: ManisaColors.mint),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: ManisaColors.mint,
+                  minimumSize: const Size.square(48),
+                ),
+              ),
+              child: RefreshAction(
+                refreshing: refreshing,
+                onRefresh: _controllerReady
+                    ? _refreshAllStates
+                    : _retryConnections,
+                progressKey: const ValueKey('home-refresh-progress'),
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton.filled(
+              key: const ValueKey('home-add'),
+              tooltip: context.tr('افزودن'),
+              onPressed: _showAddMenu,
+              style: IconButton.styleFrom(
+                backgroundColor: ManisaColors.mint,
+                foregroundColor: ManisaColors.tealPressed,
+                minimumSize: const Size.square(48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              icon: const Icon(Icons.add),
+            ),
+          ],
         ),
       ),
     );
@@ -2661,42 +2776,13 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: <Widget>[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _homeProfile.name == ManisaHomeProfile.defaultName
-                                ? context.tr(_homeProfile.name)
-                                : _homeProfile.name,
-                            style: Theme.of(context).textTheme.headlineLarge,
-                          ),
-                        ),
-                        RefreshAction(
-                          refreshing:
-                              _initializing ||
-                              _visibleRefreshingNodes.any(_canUpdate),
-                          onRefresh: _controllerReady
-                              ? _refreshAllStates
-                              : _retryConnections,
-                          progressKey: const ValueKey('home-refresh-progress'),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton.filled(
-                          key: const ValueKey('home-add'),
-                          tooltip: context.tr('افزودن'),
-                          onPressed: _loading ? null : _showAddMenu,
-                          style: IconButton.styleFrom(
-                            backgroundColor: ManisaColors.ink,
-                            minimumSize: const Size(48, 48),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          icon: const Icon(Icons.add),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
+                    _homeHeader(context),
+                    const SizedBox(height: 12),
+                    if (_devices.isNotEmpty ||
+                        _roomCatalog.rooms.isNotEmpty) ...[
+                      _roomFilter(),
+                      const SizedBox(height: 8),
+                    ],
                     if (_firmwareUpdates case final updates?)
                       ListenableBuilder(
                         listenable: updates,
@@ -2705,16 +2791,24 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                             for (final device in _devices)
                               if (_canUpdate(device.nodeId) &&
                                   updates.of(device.nodeId).available != null)
-                                Card(
-                                  child: ListTile(
-                                    leading: const Icon(
-                                      Icons.system_update_alt,
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: Card(
+                                    color: ManisaColors.softMint,
+                                    child: ListTile(
+                                      leading: const ManisaIconTile(
+                                        Icons.system_update_alt_rounded,
+                                      ),
+                                      title: const AppText(
+                                        'نسخهٔ جدید دستگاه آماده است',
+                                      ),
+                                      subtitle: Text(device.name),
+                                      trailing: const Icon(
+                                        Icons.chevron_right_rounded,
+                                      ),
+                                      onTap: () =>
+                                          _openFirmware(device, updates),
                                     ),
-                                    title: const AppText(
-                                      'نسخهٔ جدید دستگاه آماده است',
-                                    ),
-                                    subtitle: Text(device.name),
-                                    onTap: () => _openFirmware(device, updates),
                                   ),
                                 ),
                           ],
@@ -2729,25 +2823,6 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                       roomId: _selectedRoom,
                       rooms: _roomCatalog,
                     ),
-                    const SizedBox(height: 12),
-                    _roomFilter(),
-                    const SizedBox(height: 12),
-                    if (_initializing ||
-                        _visibleRefreshingNodes.any(_canUpdate) ||
-                        _lastCheck != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: AppText(
-                            _initializing
-                                ? 'در حال آماده‌سازی ارتباط…'
-                                : _lastCheck == null
-                                ? 'در حال دریافت وضعیت خانه'
-                                : 'آخرین بررسی: ${toPersianDigits('${_lastCheck!.hour.toString().padLeft(2, '0')}:${_lastCheck!.minute.toString().padLeft(2, '0')}')}',
-                          ),
-                        ),
-                      ),
                     if (_error == null &&
                         _controllerReady &&
                         _unavailableNodes.isNotEmpty)
@@ -2783,14 +2858,13 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                         ],
                       ),
                     ],
-                    const SizedBox(height: 8),
                     if (_selectedRoom == null && _favorites.outputs.isNotEmpty)
                       ..._favoriteSection(context),
                     if (_catalogLoaded &&
                         _error == null &&
                         _devices.isEmpty &&
                         _roomCatalog.rooms.isEmpty)
-                      const _EmptyDirectMatterState(),
+                      _EmptyDirectMatterState(onAdd: _showAddMenu),
                     if (_devices.isNotEmpty || _roomCatalog.rooms.isNotEmpty)
                       ..._roomSections(context),
                     const SizedBox(height: 16),
@@ -2928,22 +3002,18 @@ final class _RoutinesHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
     children: <Widget>[
-      AppText(
-        'خانه با سبک زندگی تو هماهنگ می‌شود',
-        style: Theme.of(context).textTheme.headlineMedium,
-      ),
+      AppText('کارها', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 8),
       const AppText(
         'چند وسیله را با یک لمس کنترل کن یا زمان اجرای آن را مشخص کن.',
       ),
-      const SizedBox(height: 24),
+      const SizedBox(height: 20),
       _RoutineEntryCard(
         icon: Icons.play_circle_outline_rounded,
         title: 'سناریوها',
         description: 'حالت دلخواه چند وسیله را ذخیره و با یک لمس اجرا کن.',
-        actionLabel: 'دیدن سناریوها',
         onTap: onOpenScenes,
       ),
       const SizedBox(height: 12),
@@ -2951,7 +3021,6 @@ final class _RoutinesHub extends StatelessWidget {
         icon: Icons.schedule_rounded,
         title: 'زمان‌بندی‌ها',
         description: 'یک سناریو را در روزها و ساعت مشخص روی همین گوشی اجرا کن.',
-        actionLabel: 'دیدن زمان‌بندی‌ها',
         onTap: onOpenSchedules,
       ),
       const SizedBox(height: 16),
@@ -2965,31 +3034,24 @@ final class _RoutineEntryCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.description,
-    required this.actionLabel,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String description;
-  final String actionLabel;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Card(
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(20),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Row(
           children: <Widget>[
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: ManisaColors.mint,
-              foregroundColor: ManisaColors.tealPressed,
-              child: Icon(icon),
-            ),
+            ManisaIconTile(icon),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -3000,17 +3062,15 @@ final class _RoutineEntryCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
-                  AppText(description),
-                  const SizedBox(height: 10),
                   AppText(
-                    actionLabel,
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: ManisaColors.tealPressed),
+                    description,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: ManisaColors.mutedInk),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_left_rounded),
+            const Icon(Icons.chevron_right_rounded, color: ManisaColors.teal),
           ],
         ),
       ),
@@ -3068,15 +3128,25 @@ final class _SettingsHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+    padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
     children: <Widget>[
       AppText('تنظیمات', style: Theme.of(context).textTheme.headlineMedium),
       const SizedBox(height: 16),
       Card(
+        color: ManisaColors.softMint,
         child: ListTile(
-          leading: const Icon(Icons.system_update_alt),
-          title: const AppText('به‌روزرسانی دستگاه‌ها'),
-          trailing: const Icon(Icons.chevron_left_rounded),
+          leading: const ManisaIconTile(Icons.system_update_alt_rounded),
+          title: AppText(
+            'به‌روزرسانی دستگاه‌ها',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          subtitle: const AppText('نسخه‌ها و تغییرات فریم‌ور'),
+          trailing: const Icon(
+            Icons.chevron_right_rounded,
+            color: ManisaColors.teal,
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+          minVerticalPadding: 12,
           onTap: onDeviceUpdates,
         ),
       ),
@@ -3090,14 +3160,17 @@ final class _SettingsHub extends StatelessWidget {
               ('fa', 'فارسی'),
               ('en', 'English'),
               ('ar', 'العربية'),
-            ])
+            ]) ...[
+              if (language.$1 != 'fa') const Divider(),
               ListTile(
                 title: AppText(language.$2),
-                subtitle: language.$1 == 'fa' ? const AppText('پیش‌فرض') : null,
-                trailing:
-                    Localizations.localeOf(context).languageCode == language.$1
-                    ? const Icon(Icons.check, color: ManisaColors.teal)
-                    : null,
+                selected:
+                    Localizations.localeOf(context).languageCode == language.$1,
+                trailing: Icon(
+                  Localizations.localeOf(context).languageCode == language.$1
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                ),
                 onTap: () async {
                   try {
                     await ManisaLocaleScope.of(context)?.select(language.$1);
@@ -3113,27 +3186,34 @@ final class _SettingsHub extends StatelessWidget {
                   }
                 },
               ),
+            ],
           ],
         ),
       ),
       const SizedBox(height: 24),
+      AppText('خانه', style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
       Card(
         child: Column(
           children: <Widget>[
             ListTile(
               leading: const Icon(Icons.home_outlined),
               title: const AppText('نام خانه'),
-              subtitle: Text(homeName),
-              trailing: const Icon(Icons.chevron_left_rounded),
+              subtitle: Text(
+                homeName == ManisaHomeProfile.defaultName
+                    ? context.tr(homeName)
+                    : homeName,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
               onTap: onRenameHome,
             ),
-            const Divider(indent: 56),
+            const Divider(indent: 16, endIndent: 16),
             ListTile(
               leading: const Icon(Icons.add),
               title: const AppText('افزودن دستگاه'),
               onTap: onAddDevice,
             ),
-            const Divider(indent: 56),
+            const Divider(indent: 16, endIndent: 16),
             ListTile(
               leading: const Icon(Icons.meeting_room_outlined),
               title: const AppText('اتاق‌ها'),
@@ -3141,7 +3221,7 @@ final class _SettingsHub extends StatelessWidget {
               trailing: const Icon(Icons.add_rounded),
               onTap: onAddRoom,
             ),
-            const Divider(indent: 56),
+            const Divider(indent: 16, endIndent: 16),
             ListTile(
               leading: const Icon(Icons.devices_other_outlined),
               title: const AppText('وسایل ثبت‌شده'),
@@ -3187,7 +3267,9 @@ final class _SettingsHub extends StatelessWidget {
 }
 
 final class _EmptyDirectMatterState extends StatelessWidget {
-  const _EmptyDirectMatterState();
+  const _EmptyDirectMatterState({required this.onAdd});
+
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -3196,7 +3278,7 @@ final class _EmptyDirectMatterState extends StatelessWidget {
         padding: const EdgeInsets.all(28),
         child: Column(
           children: <Widget>[
-            const Icon(Icons.lightbulb_outline, size: 52),
+            const ManisaIconTile(Icons.devices_other_rounded),
             const SizedBox(height: 16),
             AppText(
               'اولین وسیله را اضافه کن',
@@ -3206,6 +3288,12 @@ final class _EmptyDirectMatterState extends StatelessWidget {
             const AppText(
               'کد روی وسیله را اسکن کن؛ مرحله‌به‌مرحله برای اتصال راهنمایی‌ات می‌کنیم.',
               textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded),
+              label: const AppText('افزودن'),
             ),
           ],
         ),
@@ -3288,20 +3376,12 @@ final class _DirectMatterDeviceCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                DecoratedBox(
-                  decoration: const BoxDecoration(
-                    color: ManisaColors.mint,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Icon(
-                      device.onOffEndpoints.isEmpty
-                          ? Icons.sensors_rounded
-                          : Icons.lightbulb_outline_rounded,
-                      color: ManisaColors.tealPressed,
-                    ),
-                  ),
+                ManisaIconTile(
+                  device.onOffEndpoints.isEmpty
+                      ? Icons.sensors_rounded
+                      : device.onOffEndpoints.any(device.isSocket)
+                      ? Icons.power_outlined
+                      : Icons.lightbulb_outline_rounded,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -3739,7 +3819,7 @@ final class _DeviceOutputControlState extends State<_DeviceOutputControl> {
       padding: const EdgeInsets.only(top: 10),
       child: Material(
         color: value == true && !widget.unavailable
-            ? const Color(0xFFFFF2D6)
+            ? ManisaColors.softMint
             : Colors.white,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(

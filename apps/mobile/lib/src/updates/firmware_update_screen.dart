@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../design/manisa_icon_tile.dart';
 import '../design/manisa_localization.dart';
+import '../design/manisa_theme.dart';
 import 'firmware_updates.dart';
 import 'update_client.dart';
 
@@ -64,6 +66,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const AppText('نصب فریم‌ور دستگاه'),
         content: const AppText(
           'در طول نصب دستگاه را روشن نگه دارید. ممکن است دستگاه موقتاً از دسترس خارج شود و دوباره راه‌اندازی شود.',
@@ -88,6 +91,18 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
     );
   }
 
+  Future<void> _enableNotifications() async {
+    try {
+      await _methods.invokeMethod<void>('enableFirmwareNotifications');
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: AppText('تنظیم اعلان در دسترس نیست.')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.updates,
@@ -95,23 +110,34 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
       final state = widget.updates.of(widget.nodeId);
       final release = state.available;
       final installed = state.installed;
+      final theme = Theme.of(context).textTheme;
       return Scaffold(
         appBar: AppBar(title: const AppText('به‌روزرسانی دستگاه')),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text(widget.name, style: Theme.of(context).textTheme.headlineSmall),
-            if (installed != null || release != null) ...[
-              const SizedBox(height: 16),
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Column(
-                    children: [
+            Card(
+              color: release == null
+                  ? ManisaColors.surface
+                  : ManisaColors.softMint,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const ManisaIconTile(Icons.system_update_alt_rounded),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(widget.name, style: theme.titleLarge),
+                        ),
+                      ],
+                    ),
+                    if (installed != null || release != null) ...[
+                      const SizedBox(height: 12),
+                      const Divider(),
+                      const SizedBox(height: 12),
                       if (installed != null)
                         _FirmwareVersion(
                           label: 'نسخهٔ فعلی',
@@ -119,81 +145,110 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                           buildNumber: installed.build,
                         ),
                       if (installed != null && release != null)
-                        const Divider(height: 20),
+                        const SizedBox(height: 8),
                       if (release != null)
                         _FirmwareVersion(
                           label: 'نسخهٔ جدید',
                           version: release.version,
                           buildNumber: release.build,
+                          available: true,
                         ),
                     ],
-                  ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-            ],
-            if (state.busy || state.pending) const LinearProgressIndicator(),
-            if (state.status case final message?)
+            ),
+            if (state.busy || state.pending || state.status != null)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: AppText(message),
+                padding: const EdgeInsets.only(top: 12),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Semantics(
+                      liveRegion: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (state.status case final message?)
+                            AppText(message),
+                          if (state.busy || state.pending) ...[
+                            if (state.status != null)
+                              const SizedBox(height: 12),
+                            LinearProgressIndicator(
+                              semanticsLabel: context.tr('به‌روزرسانی دستگاه'),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             if (!state.enrolled) ...[
               const SizedBox(height: 12),
               const AppText(
                 'برای دریافت نسخه‌های این دستگاه، اطلاعات ثبت را از پشتیبانی مانیسا بگیرید.',
               ),
-              TextButton(
+              const SizedBox(height: 12),
+              OutlinedButton(
                 onPressed: state.busy ? null : _enroll,
                 child: const AppText('ثبت دستگاه برای به‌روزرسانی'),
               ),
             ],
             if (release != null) ...[
-              const SizedBox(height: 8),
-              AppText(
-                'تغییرات نسخه',
-                style: Theme.of(context).textTheme.titleMedium,
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppText('تغییرات نسخه', style: theme.titleMedium),
+                      const SizedBox(height: 8),
+                      Text(release.notes),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 6),
-              Text(release.notes),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: state.busy ? null : () => _install(release),
-                child: const AppText('به‌روزرسانی دستگاه'),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: state.busy || state.pending
+                    ? null
+                    : () => _install(release),
+                icon: const Icon(Icons.system_update_alt_rounded),
+                label: const AppText('شروع به‌روزرسانی'),
               ),
             ],
             if (state.enrolled) ...[
-              TextButton(
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.refresh_rounded),
                 onPressed: state.busy
                     ? null
                     : () => widget.updates.check(widget.nodeId, manual: true),
-                child: AppText(
+                label: AppText(
                   state.pending ? 'بررسی وضعیت نصب' : 'بررسی نسخهٔ جدید',
                 ),
               ),
-              TextButton(
-                onPressed: () async {
-                  try {
-                    await _methods.invokeMethod<void>(
-                      'enableFirmwareNotifications',
-                    );
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: AppText('تنظیم اعلان در دسترس نیست.'),
-                        ),
-                      );
-                    }
-                  }
-                },
-                child: const AppText('فعال کردن اعلان‌های دستگاه'),
-              ),
-              TextButton(
-                onPressed: state.busy || state.pending
-                    ? null
-                    : () => widget.updates.forget(widget.nodeId),
-                child: const AppText('حذف ثبت به‌روزرسانی'),
+              const SizedBox(height: 20),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.notifications_none_rounded),
+                      title: const AppText('فعال کردن اعلان‌های دستگاه'),
+                      onTap: _enableNotifications,
+                    ),
+                    const Divider(indent: 16, endIndent: 16),
+                    ListTile(
+                      leading: const Icon(Icons.link_off_rounded),
+                      title: const AppText('حذف ثبت به‌روزرسانی'),
+                      onTap: state.busy || state.pending
+                          ? null
+                          : () => widget.updates.forget(widget.nodeId),
+                    ),
+                  ],
+                ),
               ),
             ],
           ],
@@ -208,16 +263,25 @@ class _FirmwareVersion extends StatelessWidget {
     required this.label,
     required this.version,
     required this.buildNumber,
+    this.available = false,
   });
 
   final String label;
   final String version;
   final int buildNumber;
+  final bool available;
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Expanded(child: AppText(label)),
+      Expanded(
+        child: AppText(
+          label,
+          style: TextStyle(
+            color: available ? ManisaColors.tealPressed : ManisaColors.mutedInk,
+          ),
+        ),
+      ),
       const SizedBox(width: 8),
       Flexible(
         child: Align(
@@ -225,7 +289,7 @@ class _FirmwareVersion extends StatelessWidget {
           child: Text(
             '$version ($buildNumber)',
             textDirection: TextDirection.ltr,
-            style: Theme.of(context).textTheme.bodyMedium,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
       ),

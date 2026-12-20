@@ -226,6 +226,10 @@ final class ManisaCopy {
   static const translations = <String, List<String>>{
     "به‌روزرسانی دستگاه": ["Device update", "تحديث الجهاز"],
     "به‌روزرسانی دستگاه‌ها": ["Device updates", "تحديثات الأجهزة"],
+    "نسخه‌ها و تغییرات فریم‌ور": [
+      "Firmware versions and release notes",
+      "إصدارات البرنامج الثابت وملاحظاتها",
+    ],
     "هنوز دستگاهی در این نصب اضافه نشده است.": [
       "No devices have been added to this installation yet.",
       "لم تُضف أي أجهزة إلى هذا التثبيت بعد.",

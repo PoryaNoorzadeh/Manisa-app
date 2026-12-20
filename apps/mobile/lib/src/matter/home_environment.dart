@@ -50,6 +50,7 @@ class HomeEnvironment extends StatelessWidget {
     final copy = ManisaCopy.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
+        final theme = Theme.of(context).textTheme;
         final single =
             MediaQuery.textScalerOf(context).scale(14) > 20 ||
             constraints.maxWidth < 300;
@@ -66,9 +67,12 @@ class HomeEnvironment extends StatelessWidget {
                 child: Card(
                   child: InkWell(
                     onTap: () => onOpen(r.$1.nodeId),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(20),
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -79,18 +83,20 @@ class HomeEnvironment extends StatelessWidget {
                                     ? Icons.thermostat_outlined
                                     : Icons.water_drop_outlined,
                                 color: ManisaColors.teal,
-                                size: 22,
+                                size: 20,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: AppText(
                                   sensorMetricLabel(r.$2),
-                                  style: Theme.of(context).textTheme.labelLarge,
+                                  style: theme.bodyMedium?.copyWith(
+                                    color: ManisaColors.mutedInk,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 4),
                           Text(
                             r.$3?.values[r.$2] == null
                                 ? '—'
@@ -101,16 +107,12 @@ class HomeEnvironment extends StatelessWidget {
                                     ),
                                   ),
                             textDirection: TextDirection.ltr,
-                            style: const TextStyle(
-                              fontSize: 27,
-                              fontWeight: FontWeight.w700,
-                              height: 1.4,
-                            ),
+                            style: theme.headlineMedium,
                           ),
                           const SizedBox(height: 4),
                           Text(
                             roomName(r.$1.nodeId) ?? r.$1.name,
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: theme.bodySmall,
                           ),
                           if (r.$3?.isStale(r.$2, now) == true)
                             const Wrap(

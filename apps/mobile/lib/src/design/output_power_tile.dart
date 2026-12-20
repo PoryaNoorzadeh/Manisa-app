@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'manisa_localization.dart';
+import 'manisa_theme.dart';
 
 /// A direct accessory action, with the confirmed state kept visible while busy.
 class OutputPowerTile extends StatelessWidget {
@@ -39,16 +40,12 @@ class OutputPowerTile extends StatelessWidget {
         onPressed: onChanged == null ? null : () => onChanged!(!value),
         style: IconButton.styleFrom(
           minimumSize: const Size.square(52),
-          backgroundColor: value
-              ? const Color(0xFFFFCF70)
-              : const Color(0xFFEEF0F5),
-          foregroundColor: value
-              ? const Color(0xFF704400)
-              : const Color(0xFF626B7C),
+          backgroundColor: value ? ManisaColors.teal : ManisaColors.canvas,
+          foregroundColor: value ? Colors.white : ManisaColors.mutedInk,
           disabledBackgroundColor: value
-              ? const Color(0xFFFFE1A9)
-              : const Color(0xFFEEF0F5),
-          disabledForegroundColor: const Color(0xFF788090),
+              ? ManisaColors.mint
+              : ManisaColors.canvas,
+          disabledForegroundColor: ManisaColors.mutedInk,
         ),
         icon: const Icon(Icons.power_settings_new_rounded, size: 27),
       ),

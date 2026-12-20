@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/persian_digits.dart';
+import '../design/manisa_icon_tile.dart';
 import '../design/manisa_localization.dart';
 import '../design/manisa_theme.dart';
 import 'direct_device_store.dart';
@@ -40,7 +41,6 @@ final class DeviceSummaryCard extends StatelessWidget {
       .length;
   String get _summary {
     final outputs = device.onOffEndpoints;
-    if (outputs.isEmpty) return 'اندازه‌گیری‌ها و کنترل‌ها در صفحهٔ وسیله';
     final on = outputs
         .where((e) => states['${device.nodeId}:$e'] == true)
         .length;
@@ -56,44 +56,36 @@ final class DeviceSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = _on ? Colors.white : ManisaColors.ink;
-    final muted = _on ? const Color(0xFFBEC7DC) : ManisaColors.mutedInk;
-    final sensorOnly =
-        device.onOffEndpoints.isEmpty && device.sensorCapabilities.isNotEmpty;
+    final hasOutputs = device.onOffEndpoints.isNotEmpty;
+    final sensorOnly = !hasOutputs && device.sensorCapabilities.isNotEmpty;
     return Card(
-      color: _on ? ManisaColors.ink : ManisaColors.surface,
+      color: _on ? ManisaColors.softMint : ManisaColors.surface,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 12, top: 4),
-                  child: Icon(
-                    sensorOnly
-                        ? Icons.sensors_rounded
-                        : device.onOffEndpoints.any(device.isSocket)
-                        ? Icons.power_outlined
-                        : Icons.touch_app_outlined,
-                    color: _on ? const Color(0xFF75E0DB) : ManisaColors.teal,
-                  ),
+                ManisaIconTile(
+                  sensorOnly
+                      ? Icons.sensors_rounded
+                      : device.onOffEndpoints.any(device.isSocket)
+                      ? Icons.power_outlined
+                      : Icons.touch_app_outlined,
                 ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         device.name,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(color: foreground),
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
                       AppText(
                         device.productLabel,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: muted),
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
@@ -105,11 +97,12 @@ final class DeviceSummaryCard extends StatelessWidget {
               const SizedBox(height: 8),
               availability,
             ],
-            if (device.onOffEndpoints.length != 1 ||
-                unavailable ||
-                _known == 0) ...[
+            if (hasOutputs &&
+                (device.onOffEndpoints.length != 1 ||
+                    unavailable ||
+                    _known == 0)) ...[
               const SizedBox(height: 8),
-              AppText(_summary, style: TextStyle(color: foreground)),
+              AppText(_summary, style: Theme.of(context).textTheme.bodySmall),
             ],
             if (device.sensorCapabilities.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -155,6 +148,9 @@ final class DeviceSummaryCard extends StatelessWidget {
                                               formatSensorValue(metric, value),
                                             ),
                                           ),
+                                          textDirection: isBinarySensor(metric)
+                                              ? null
+                                              : TextDirection.ltr,
                                           style: Theme.of(context)
                                               .textTheme
                                               .titleMedium,
@@ -204,13 +200,9 @@ final class DeviceSummaryCard extends StatelessWidget {
               children: [
                 TextButton.icon(
                   key: ValueKey('open-device-${device.nodeId}'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: _on
-                        ? const Color(0xFF75E0DB)
-                        : ManisaColors.tealPressed,
-                  ),
                   onPressed: onOpen,
-                  icon: const Icon(Icons.chevron_left_rounded),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.chevron_right_rounded, size: 20),
                   label: const AppText('کنترل وسیله'),
                 ),
                 if (unavailable || errorMessage != null)

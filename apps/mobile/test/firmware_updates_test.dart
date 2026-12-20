@@ -1,11 +1,14 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:manisa_mobile/src/design/manisa_theme.dart';
 import 'package:manisa_mobile/src/matter/firmware_update_controller.dart';
+import 'package:manisa_mobile/src/updates/firmware_update_screen.dart';
 import 'package:manisa_mobile/src/updates/firmware_updates.dart';
 import 'package:manisa_mobile/src/updates/update_client.dart';
 
@@ -150,6 +153,56 @@ void main() {
     expect(resumed.installed!.version, '0.2.0');
     expect(resumed.available, isNull);
   });
+
+  testWidgets(
+    'firmware screen shows versions and requires install confirmation',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.runAsync(() async {
+        manifest['notes'] = 'پایداری اتصال کلید بهبود یافته است.';
+        response = await sign(manifest);
+        await updates.enroll(nodeId, enrollment);
+        await updates.check(nodeId);
+      });
+      var active = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ManisaTheme.light,
+          builder: (_, child) =>
+              Directionality(textDirection: TextDirection.rtl, child: child!),
+          home: FirmwareUpdateScreen(
+            updates: updates,
+            nodeId: nodeId,
+            name: 'کلید پذیرایی',
+            active: () => active,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      active = true;
+      expect(find.text('0.1.0 (39)'), findsOneWidget);
+      expect(find.text('0.2.0 (40)'), findsOneWidget);
+      final notes = find.text('پایداری اتصال کلید بهبود یافته است.');
+      await tester.scrollUntilVisible(notes, 120);
+      expect(notes, findsOneWidget);
+
+      final start = find.text('شروع به‌روزرسانی');
+      await tester.scrollUntilVisible(start, 120);
+      await tester.tap(start);
+      await tester.pumpAndSettle();
+      expect(find.text('نصب فریم‌ور دستگاه'), findsOneWidget);
+      expect(matter.announcements, isEmpty);
+      await tester.tap(find.text('انصراف'));
+      await tester.pumpAndSettle();
+      expect(find.text('نصب فریم‌ور دستگاه'), findsNothing);
+      expect(matter.announcements, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test('revalidates paused releases, replacement offers and hardware before announcing', () async {
     await updates.enroll(nodeId, enrollment);

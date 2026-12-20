@@ -247,7 +247,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('تنظیمات').last);
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('English'));
+      expect(find.text('به‌روزرسانی دستگاه‌ها'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('English'), 120);
       await tester.pumpAndSettle();
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();

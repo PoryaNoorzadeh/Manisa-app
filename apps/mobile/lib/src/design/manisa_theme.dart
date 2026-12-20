@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 
 /// The visual foundation for Manisa: calm, local-first and readable in Persian.
 abstract final class ManisaColors {
-  static const ink = Color(0xFF171D32);
-  static const mutedInk = Color(0xFF70788C);
-  static const teal = Color(0xFF4158EB);
-  static const tealPressed = Color(0xFF3447CE);
-  static const mint = Color(0xFFE9EDFF);
-  static const canvas = Color(0xFFF4F5F8);
+  static const ink = Color(0xFF152E30);
+  static const mutedInk = Color(0xFF506564);
+  static const teal = Color(0xFF006C63);
+  static const tealPressed = Color(0xFF00564E);
+  static const mint = Color(0xFFD8EEE8);
+  static const softMint = Color(0xFFEFF8F5);
+  static const canvas = Color(0xFFF4F7F5);
   static const surface = Color(0xFFFFFFFF);
-  static const outline = Color(0xFFE2E5ED);
-  static const warning = Color(0xFFA45C20);
+  static const outline = Color(0xFFD5E1DD);
+  static const warning = Color(0xFF874A18);
   static const warningSurface = Color(0xFFFFF1E5);
   static const danger = Color(0xFFBA1A1A);
   static const dangerSurface = Color(0xFFFFDAD6);
@@ -35,9 +36,11 @@ abstract final class ManisaTheme {
       onSurface: ManisaColors.ink,
       onSurfaceVariant: ManisaColors.mutedInk,
       outline: ManisaColors.outline,
-      outlineVariant: Color(0xFFECEEF4),
-      shadow: Color(0x1F171D32),
-      scrim: Color(0x66171D32),
+      outlineVariant: Color(0xFFE4ECE8),
+      surfaceContainerLow: ManisaColors.canvas,
+      surfaceContainer: ManisaColors.softMint,
+      shadow: Color(0x1F152E30),
+      scrim: Color(0x66152E30),
       inverseSurface: Color(0xFF293331),
       onInverseSurface: Color(0xFFEEF2F0),
       inversePrimary: Color(0xFF81D5CF),
@@ -66,7 +69,7 @@ abstract final class ManisaTheme {
           letterSpacing: -0.4,
         ),
         headlineMedium: base.textTheme.headlineMedium?.copyWith(
-          fontSize: 25,
+          fontSize: 26,
           height: 1.4,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.3,
@@ -88,6 +91,10 @@ abstract final class ManisaTheme {
         bodyMedium: base.textTheme.bodyMedium?.copyWith(
           fontSize: 14,
           height: 1.6,
+        ),
+        bodySmall: base.textTheme.bodySmall?.copyWith(
+          height: 1.5,
+          color: ManisaColors.mutedInk,
         ),
         labelLarge: base.textTheme.labelLarge?.copyWith(
           fontSize: 14,
@@ -115,8 +122,8 @@ abstract final class ManisaTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide.none,
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: ManisaColors.outline),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -169,6 +176,13 @@ abstract final class ManisaTheme {
         backgroundColor: ManisaColors.surface,
         elevation: 0,
         indicatorColor: ManisaColors.mint,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          return IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? ManisaColors.tealPressed
+                : ManisaColors.mutedInk,
+          );
+        }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           return TextStyle(
             color: states.contains(WidgetState.selected)
@@ -185,9 +199,9 @@ abstract final class ManisaTheme {
         backgroundColor: ManisaColors.surface,
         selectedColor: ManisaColors.mint,
         showCheckmark: false,
-        side: BorderSide.none,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        side: const BorderSide(color: ManisaColors.outline),
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         labelStyle: const TextStyle(
           color: ManisaColors.ink,
           fontFamily: 'Vazirmatn',
