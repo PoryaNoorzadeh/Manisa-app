@@ -114,7 +114,7 @@ internal class ManisaDiscovery(private val activity: Activity) {
         val info = wifi.connectionInfo
         val raw = info?.ssid
         if (!wifi.isWifiEnabled || raw == null || raw == WifiManager.UNKNOWN_SSID || info.networkId < 0) {
-            finishError("current_wifi_unavailable", "شبکهٔ متصل قابل دریافت نیست؛ شبکه را انتخاب کن.")
+            finishError("current_wifi_unavailable", "شبکه متصل قابل دریافت نیست؛ شبکه را انتخاب کن.")
             return@begin
         }
         // Android surrounds ordinary SSIDs with quotes. Preserve SSID whitespace.

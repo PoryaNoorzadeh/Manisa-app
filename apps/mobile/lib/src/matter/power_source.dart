@@ -32,7 +32,7 @@ final class PowerSource {
   bool get battery => ((values['features']! as int) & 2) != 0;
   bool get wired => ((values['features']! as int) & 1) != 0;
   String get kind => battery && wired ? 'برق و باتری' : battery ? 'باتری'
-      : wired ? 'تغذیهٔ سیمی' : 'منبع تغذیه';
+      : wired ? 'تغذیه سیمی' : 'منبع تغذیه';
   String get status => switch (values['status']) {
     1 => 'فعال', 2 => 'آماده‌به‌کار', 3 => 'در دسترس نیست', _ => 'نامشخص',
   };

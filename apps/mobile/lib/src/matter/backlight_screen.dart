@@ -202,7 +202,7 @@ class _BacklightScreenState extends State<BacklightScreen> {
     return PopScope(
       canPop: !_working,
       child: Scaffold(
-        appBar: AppBar(title: const AppText('نور پس‌زمینهٔ کلیدها')),
+        appBar: AppBar(title: const AppText('نور پس‌زمینه کلیدها')),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
@@ -414,7 +414,7 @@ class _BacklightScreenState extends State<BacklightScreen> {
                               ? 'Confirmed: ${_results.values.where((v) => v).length} · Not confirmed: $failures'
                               : copy.language == 'ar'
                               ? 'مؤكد: ${copy.number(_results.values.where((v) => v).length)} · غير مؤكد: ${copy.number(failures)}'
-                              : 'تأییدشده: ${copy.number(_results.values.where((v) => v).length)} · تأییدنشده: ${copy.number(failures)}',
+                              : 'تاییدشده: ${copy.number(_results.values.where((v) => v).length)} · تاییدنشده: ${copy.number(failures)}',
                         ),
                       ),
                     ),
@@ -433,7 +433,7 @@ class _BacklightScreenState extends State<BacklightScreen> {
                   if (failures > 0)
                     TextButton(
                       onPressed: _working ? null : () => _apply(retry: true),
-                      child: const AppText('تلاش مجدد موارد تأییدنشده'),
+                      child: const AppText('تلاش مجدد موارد تاییدنشده'),
                     ),
                   const SizedBox(height: 20),
                 ],

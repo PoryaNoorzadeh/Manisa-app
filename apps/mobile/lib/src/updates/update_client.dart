@@ -298,7 +298,7 @@ class UpdateClient {
             response.contentLength != update.size)) {
       await response.stream.listen(null).cancel();
       throw const UpdateFailure(
-        'فایل نسخه در دسترس نیست یا اندازهٔ آن تغییر کرده.',
+        'فایل نسخه در دسترس نیست یا اندازه آن تغییر کرده.',
       );
     }
 
@@ -310,7 +310,7 @@ class UpdateClient {
         await for (final chunk in response.stream.timeout(_networkTimeout)) {
           size += chunk.length;
           if (size > update.size) {
-            throw const UpdateFailure('اندازهٔ فایل نامعتبر است.');
+            throw const UpdateFailure('اندازه فایل نامعتبر است.');
           }
           await out.writeFrom(chunk);
         }
@@ -321,7 +321,7 @@ class UpdateClient {
           (await sha256.bind(temp.openRead()).single).toString() !=
               update.digest) {
         throw const UpdateFailure(
-          'فایل دریافتی با نسخهٔ امضاشده مطابقت ندارد.',
+          'فایل دریافتی با نسخه امضاشده مطابقت ندارد.',
         );
       }
       final file = await temp.rename(target.path);

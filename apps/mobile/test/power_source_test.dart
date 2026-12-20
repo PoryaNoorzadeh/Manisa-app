@@ -30,7 +30,7 @@ void main() {
   });
   test('source features and forward enum values do not invent state', () {
     expect(source().kind,'باتری');
-    expect(source(<String,Object?>{'features':1}).kind,'تغذیهٔ سیمی');
+    expect(source(<String,Object?>{'features':1}).kind,'تغذیه سیمی');
     expect(source(<String,Object?>{'features':3}).kind,'برق و باتری');
     expect(source(<String,Object?>{'features':0}).kind,'منبع تغذیه');
     expect(source(<String,Object?>{'chargeLevel':255,'status':255}).chargeLevel,'نامشخص');
@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('به‌روزرسانی تغذیه'));
     await tester.pumpAndSettle();
     expect(find.text('شارژ باتری: ۰٪'),findsOneWidget);
-    expect(find.textContaining('وضعیت تازهٔ برق یا باتری دریافت نشد'),findsOneWidget);
+    expect(find.textContaining('وضعیت تازه برق یا باتری دریافت نشد'),findsOneWidget);
     await tester.tap(find.text('به‌روزرسانی تغذیه'));
     await tester.pumpAndSettle();
     expect(find.text('باتری و تغذیه'),findsNothing);

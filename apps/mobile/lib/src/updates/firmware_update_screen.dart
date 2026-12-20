@@ -146,7 +146,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                       const SizedBox(height: 12),
                       if (installed != null)
                         _FirmwareVersion(
-                          label: 'نسخهٔ نصب‌شده',
+                          label: 'نسخه نصب‌شده',
                           version: installed.version,
                           buildNumber: installed.build,
                         ),
@@ -154,7 +154,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                         const SizedBox(height: 8),
                       if (release != null)
                         _FirmwareVersion(
-                          label: 'نسخهٔ جدید',
+                          label: 'نسخه جدید',
                           version: release.version,
                           buildNumber: release.build,
                           available: true,
@@ -231,7 +231,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                     ? null
                     : () => widget.updates.check(widget.nodeId, manual: true),
                 label: AppText(
-                  state.pending ? 'بررسی وضعیت نصب' : 'بررسی نسخهٔ جدید',
+                  state.pending ? 'بررسی وضعیت نصب' : 'بررسی نسخه جدید',
                 ),
               ),
               const SizedBox(height: 20),

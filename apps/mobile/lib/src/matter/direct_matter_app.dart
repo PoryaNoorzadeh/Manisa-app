@@ -31,6 +31,7 @@ import 'favorite_store.dart';
 import 'firmware_update_controller.dart';
 import 'home_environment.dart';
 import 'home_profile_store.dart';
+import 'home_welcome.dart';
 import 'level_control.dart';
 import 'manual_scene.dart';
 import 'manual_scene_screen.dart';
@@ -1361,6 +1362,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
         ..._devices.where((item) => item.nodeId != device.nodeId),
         device,
       ];
+      _selectedRoom = null;
       _unavailableNodes.remove(device.nodeId);
       _deviceErrors.remove(device.nodeId);
     });
@@ -1470,8 +1472,8 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
           SnackBar(
             content: AppText(
               confirmed
-                  ? 'زمان‌بندی «${scene.name}» اجرا و تأیید شد.'
-                  : 'زمان‌بندی «${scene.name}» کامل تأیید نشد. وضعیت خروجی‌ها را بررسی کنید.',
+                  ? 'زمان‌بندی «${scene.name}» اجرا و تایید شد.'
+                  : 'زمان‌بندی «${scene.name}» کامل تایید نشد. وضعیت خروجی‌ها را بررسی کنید.',
             ),
           ),
         );
@@ -1720,10 +1722,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       if (!mounted) return null;
       _updateState(() {
         _roomCatalog = next;
-        if (_selectedRoom != null &&
-            _selectedRoom != 'unassigned' &&
-            !next.rooms.any((room) => room.id == _selectedRoom))
-          _selectedRoom = null;
+        _selectedRoom = null;
       });
       return room;
     } catch (_) {
@@ -1804,10 +1803,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       if (mounted)
         _updateState(() {
           _roomCatalog = next;
-          if (_selectedRoom != null &&
-              _selectedRoom != 'unassigned' &&
-              !next.rooms.any((room) => room.id == _selectedRoom))
-            _selectedRoom = null;
+          if (!_hasRoomChoice || _selectedRoom == room.id) _selectedRoom = null;
         });
     } catch (_) {
       _showMetadataError();
@@ -1863,10 +1859,8 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       if (mounted)
         _updateState(() {
           _roomCatalog = next;
-          if (_selectedRoom != null &&
-              _selectedRoom != 'unassigned' &&
-              !next.rooms.any((room) => room.id == _selectedRoom))
-            _selectedRoom = null;
+          if (_selectedRoom != null)
+            _selectedRoom = _hasRoomChoice ? roomId : null;
         });
     } catch (_) {
       _showMetadataError();
@@ -1910,7 +1904,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
             AppText(
               localOnly
                   ? 'دستگاه فقط از فهرست این گوشی حذف می‌شود. برای اتصال دوباره ممکن است بازنشانی کارخانه لازم باشد.'
-                  : 'برای افزودن دوبارهٔ دستگاه، آن را در حالت اتصال قرار دهید.',
+                  : 'برای افزودن دوباره دستگاه، آن را در حالت اتصال قرار دهید.',
             ),
           ],
         ),
@@ -1990,6 +1984,10 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
           _sensorObservations.removeWhere(
             (key, _) => key.startsWith('${device.nodeId}:'),
           );
+          if (!_hasRoomChoice ||
+              (_selectedRoom == 'unassigned' && !_hasUnassignedDevices)) {
+            _selectedRoom = null;
+          }
           if (_sensorObservations.isEmpty) {
             _sensorFreshnessTimer?.cancel();
             _sensorFreshnessTimer = null;
@@ -2024,7 +2022,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               duration: const Duration(seconds: 20),
-              content: const AppText('دستگاه حذف را تأیید نکرد.'),
+              content: const AppText('دستگاه حذف را تایید نکرد.'),
               action: SnackBarAction(
                 label: 'حذف از این گوشی',
                 onPressed: () => _removeDevice(device, localOnly: true),
@@ -2550,41 +2548,69 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       context: context,
       useSafeArea: true,
       showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const AppText(
-              'افزودن به خانه',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 20),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.add_link_rounded),
-                title: const AppText('افزودن دستگاه'),
-                subtitle: const AppText('افزودن کلید، چراغ یا سنسور'),
-                enabled: _controllerReady,
-                onTap: _controllerReady
-                    ? () => Navigator.pop(context, 'device')
-                    : null,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: AppText(
+                  'افزودن به خانه',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.meeting_room_outlined),
-                title: const AppText('افزودن اتاق'),
-                subtitle: const AppText('مرتب‌کردن دستگاه‌ها بر اساس اتاق'),
-                enabled: !_editingMetadata,
-                onTap: _editingMetadata
-                    ? null
-                    : () => Navigator.pop(context, 'room'),
+              const SizedBox(height: 16),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    ListTile(
+                      minVerticalPadding: 16,
+                      leading: const ManisaIconTile(
+                        Icons.qr_code_scanner_rounded,
+                      ),
+                      title: AppText(
+                        'افزودن دستگاه',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      subtitle: AppText(
+                        _controllerReady
+                            ? 'کد روی دستگاه یا جعبه را اسکن کنید.'
+                            : _initializing
+                            ? 'در حال برقراری اتصال…'
+                            : 'ارتباط خانه آماده نیست',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      enabled: _controllerReady && !_editingMetadata,
+                      onTap: () => Navigator.pop(context, 'device'),
+                    ),
+                    const Divider(indent: 16, endIndent: 16),
+                    ListTile(
+                      minVerticalPadding: 16,
+                      leading: const ManisaIconTile(
+                        Icons.meeting_room_outlined,
+                      ),
+                      title: AppText(
+                        'افزودن اتاق',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      subtitle: const AppText(
+                        'برای دسته‌بندی دستگاه‌ها اتاق بسازید.',
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      enabled: !_editingMetadata,
+                      onTap: () => Navigator.pop(context, 'room'),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -2592,6 +2618,14 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
     if (choice == 'device') await _addDevice();
     if (choice == 'room') await _createRoom();
   }
+
+  bool get _hasUnassignedDevices => _devices.any(
+    (device) => _roomCatalog.roomIdForDevice(device.nodeId) == null,
+  );
+
+  bool get _hasRoomChoice =>
+      _roomCatalog.rooms.length > 1 ||
+      (_roomCatalog.rooms.isNotEmpty && _hasUnassignedDevices);
 
   Widget _roomFilter() {
     final valid =
@@ -2604,12 +2638,9 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
       child: Row(
         children: [
           for (final item in <(String?, String)>[
-            (null, 'همهٔ اتاق‌ها'),
+            (null, 'همه اتاق‌ها'),
             for (final room in _roomCatalog.rooms) (room.id, room.name),
-            if (_devices.any(
-              (d) => _roomCatalog.roomIdForDevice(d.nodeId) == null,
-            ))
-              ('unassigned', 'بدون اتاق'),
+            if (_hasUnassignedDevices) ('unassigned', 'بدون اتاق'),
           ])
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
@@ -2666,7 +2697,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
         ? 'در حال برقراری اتصال…'
         : refreshing
         ? 'در حال بررسی وضعیت دستگاه‌ها…'
-        : lastCheck != null
+        : _devices.isNotEmpty && lastCheck != null
         ? 'آخرین بررسی: ${toPersianDigits('${lastCheck.hour.toString().padLeft(2, '0')}:${lastCheck.minute.toString().padLeft(2, '0')}')}'
         : null;
     return DecoratedBox(
@@ -2708,23 +2739,25 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
               ),
             ),
             const SizedBox(width: 8),
-            IconButtonTheme(
-              data: IconButtonThemeData(
-                style: IconButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  disabledForegroundColor: ManisaColors.mint,
-                  minimumSize: const Size.square(48),
+            if (_devices.isNotEmpty || !_controllerReady) ...[
+              IconButtonTheme(
+                data: IconButtonThemeData(
+                  style: IconButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    disabledForegroundColor: ManisaColors.mint,
+                    minimumSize: const Size.square(48),
+                  ),
+                ),
+                child: RefreshAction(
+                  refreshing: refreshing,
+                  onRefresh: _controllerReady
+                      ? _refreshAllStates
+                      : _retryConnections,
+                  progressKey: const ValueKey('home-refresh-progress'),
                 ),
               ),
-              child: RefreshAction(
-                refreshing: refreshing,
-                onRefresh: _controllerReady
-                    ? _refreshAllStates
-                    : _retryConnections,
-                progressKey: const ValueKey('home-refresh-progress'),
-              ),
-            ),
-            const SizedBox(width: 4),
+              const SizedBox(width: 4),
+            ],
             IconButton.filled(
               key: const ValueKey('home-add'),
               tooltip: context.tr('افزودن'),
@@ -2747,6 +2780,11 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final welcome =
+        _catalogLoaded &&
+        _error == null &&
+        _devices.isEmpty &&
+        _roomCatalog.rooms.isEmpty;
     return Scaffold(
       appBar: AppBar(title: const ManisaBrand(), toolbarHeight: 64),
       bottomNavigationBar: NavigationBar(
@@ -2784,10 +2822,18 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                   children: <Widget>[
-                    _homeHeader(context),
-                    const SizedBox(height: 12),
-                    if (_devices.isNotEmpty ||
-                        _roomCatalog.rooms.isNotEmpty) ...[
+                    if (welcome)
+                      HomeWelcome(
+                        name: _homeProfile.name == ManisaHomeProfile.defaultName
+                            ? context.tr(_homeProfile.name)
+                            : _homeProfile.name,
+                        onAdd: _showAddMenu,
+                      )
+                    else ...[
+                      _homeHeader(context),
+                      const SizedBox(height: 12),
+                    ],
+                    if (_hasRoomChoice) ...[
                       _roomFilter(),
                       const SizedBox(height: 8),
                     ],
@@ -2868,25 +2914,8 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
                     ],
                     if (_selectedRoom == null && _favorites.outputs.isNotEmpty)
                       ..._favoriteSection(context),
-                    if (_catalogLoaded &&
-                        _error == null &&
-                        _devices.isEmpty &&
-                        _roomCatalog.rooms.isEmpty)
-                      _EmptyDirectMatterState(onAdd: _showAddMenu),
                     if (_devices.isNotEmpty || _roomCatalog.rooms.isNotEmpty)
                       ..._roomSections(context),
-                    const SizedBox(height: 16),
-                    Card(
-                      child: ListTile(
-                        leading: const SwitchBacklightIcon(),
-                        title: const AppText('نور پس‌زمینهٔ کلیدها'),
-                        subtitle: const AppText(
-                          'رنگ خانه · قابل تغییر برای هر اتاق',
-                        ),
-                        trailing: const Icon(Icons.chevron_right_rounded),
-                        onTap: _openBacklights,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -2896,12 +2925,11 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
               ),
               _ => _SettingsHub(
                 homeName: _homeProfile.name,
-                onAddDevice: _controllerReady ? _addDevice : null,
+                onBacklights: _openBacklights,
                 onDeviceUpdates: _openFirmwareDevices,
                 roomCount: _roomCatalog.rooms.length,
                 deviceCount: _devices.length,
                 onRenameHome: _editingMetadata ? null : _renameHome,
-                onAddRoom: _editingMetadata ? null : _createRoom,
               ),
             },
     );
@@ -2936,7 +2964,7 @@ final class _HomeHealthCard extends StatelessWidget {
         : !ready
         ? 'ارتباط خانه آماده نیست'
         : deviceCount == 0
-        ? 'آمادهٔ افزودن اولین دستگاه'
+        ? 'آماده افزودن اولین دستگاه'
         : healthy
         ? 'همه‌چیز آماده است'
         : recovering
@@ -2949,7 +2977,7 @@ final class _HomeHealthCard extends StatelessWidget {
         : deviceCount == 0
         ? 'دستگاه را اضافه کنید تا از همین صفحه آن را کنترل کنید.'
         : healthy
-        ? '${toPersianDigits(deviceCount)} دستگاه در شبکهٔ خانه در دسترس است.'
+        ? '${toPersianDigits(deviceCount)} دستگاه در شبکه خانه در دسترس است.'
         : 'آخرین وضعیت دستگاه‌ها نمایش داده می‌شود. مانیسا دوباره اتصال را بررسی می‌کند.';
     final background = checking || healthy
         ? ManisaColors.mint
@@ -3121,8 +3149,7 @@ final class _SettingsHub extends StatelessWidget {
     required this.roomCount,
     required this.deviceCount,
     required this.onRenameHome,
-    required this.onAddRoom,
-    required this.onAddDevice,
+    required this.onBacklights,
     required this.onDeviceUpdates,
   });
 
@@ -3130,8 +3157,7 @@ final class _SettingsHub extends StatelessWidget {
   final int roomCount;
   final int deviceCount;
   final VoidCallback? onRenameHome;
-  final VoidCallback? onAddRoom;
-  final VoidCallback? onAddDevice;
+  final VoidCallback onBacklights;
   final VoidCallback onDeviceUpdates;
 
   @override
@@ -3217,23 +3243,21 @@ final class _SettingsHub extends StatelessWidget {
             ),
             const Divider(indent: 16, endIndent: 16),
             ListTile(
-              leading: const Icon(Icons.add),
-              title: const AppText('افزودن دستگاه'),
-              onTap: onAddDevice,
-            ),
-            const Divider(indent: 16, endIndent: 16),
-            ListTile(
-              leading: const Icon(Icons.meeting_room_outlined),
-              title: const AppText('اتاق‌ها'),
-              subtitle: AppText('${toPersianDigits(roomCount)} اتاق'),
-              trailing: const Icon(Icons.add_rounded),
-              onTap: onAddRoom,
-            ),
-            const Divider(indent: 16, endIndent: 16),
-            ListTile(
               leading: const Icon(Icons.devices_other_outlined),
-              title: const AppText('دستگاه‌های اضافه‌شده'),
-              subtitle: AppText('${toPersianDigits(deviceCount)} دستگاه'),
+              title: Text(
+                [
+                  context.tr('${toPersianDigits(deviceCount)} دستگاه'),
+                  context.tr('${toPersianDigits(roomCount)} اتاق'),
+                ].join('  ·  '),
+              ),
+            ),
+            const Divider(indent: 16, endIndent: 16),
+            ListTile(
+              leading: const SwitchBacklightIcon(),
+              title: const AppText('نور پس‌زمینه کلیدها'),
+              subtitle: const AppText('رنگ خانه · قابل تغییر برای هر اتاق'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: onBacklights,
             ),
           ],
         ),
@@ -3242,9 +3266,9 @@ final class _SettingsHub extends StatelessWidget {
       const Card(
         child: ListTile(
           leading: Icon(Icons.router_outlined),
-          title: AppText('اتصال به شبکهٔ خانه'),
+          title: AppText('اتصال به شبکه خانه'),
           subtitle: AppText(
-            'برای کنترل دستگاه‌ها، گوشی را به شبکهٔ خانه وصل کنید.',
+            'برای کنترل دستگاه‌ها، گوشی را به شبکه خانه وصل کنید.',
           ),
         ),
       ),
@@ -3266,48 +3290,12 @@ final class _SettingsHub extends StatelessWidget {
           leading: Icon(Icons.support_agent_rounded),
           title: AppText('راهنمای پشتیبانی'),
           subtitle: AppText(
-            'برای گزارش مشکل اتصال، جزئیات فنی را از صفحهٔ دستگاه بردارید.',
+            'برای گزارش مشکل اتصال، اطلاعات فنی را از صفحه دستگاه بردارید.',
           ),
         ),
       ),
     ],
   );
-}
-
-final class _EmptyDirectMatterState extends StatelessWidget {
-  const _EmptyDirectMatterState({required this.onAdd});
-
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          children: <Widget>[
-            const ManisaIconTile(Icons.devices_other_rounded),
-            const SizedBox(height: 16),
-            AppText(
-              'اولین دستگاه خود را اضافه کنید',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            const AppText(
-              'برای شروع اتصال، کد QR روی دستگاه یا جعبه را اسکن کنید.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add_rounded),
-              label: const AppText('افزودن'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 final class _DirectMatterDeviceCard extends StatelessWidget {
@@ -3483,7 +3471,7 @@ final class _DirectMatterDeviceCard extends StatelessWidget {
                         AppText(
                           error!.startsWith('Could not refresh') ||
                                   error!.startsWith('Realtime')
-                              ? 'اتصال دستگاه قطع شده است. برق و اتصال آن به شبکهٔ خانه را بررسی کنید.'
+                              ? 'اتصال دستگاه قطع شده است. برق و اتصال آن به شبکه خانه را بررسی کنید.'
                               : _MatterErrorNotice(error: error!).message,
                           style: const TextStyle(color: ManisaColors.warning),
                         )
@@ -4356,13 +4344,13 @@ final class _DirectMatterAddDeviceScreenState
       if (!mounted || _ssid.text != ssid) return;
       setState(
         () => _discoveryNotice = saved == null
-            ? 'شبکهٔ فعلی گوشی انتخاب شد. رمز وای‌فای را وارد کنید.'
-            : 'شبکهٔ فعلی گوشی و رمز ذخیره‌شده انتخاب شدند.',
+            ? 'شبکه فعلی گوشی انتخاب شد. رمز وای‌فای را وارد کنید.'
+            : 'شبکه فعلی گوشی و رمز ذخیره‌شده انتخاب شدند.',
       );
     } catch (_) {
       if (mounted)
         setState(
-          () => _discoveryNotice = 'شبکهٔ فعلی گوشی شناسایی نشد. شبکه را انتخاب کنید یا نام آن را وارد کنید.',
+          () => _discoveryNotice = 'شبکه فعلی گوشی شناسایی نشد. شبکه را انتخاب کنید یا نام آن را وارد کنید.',
         );
     } finally {
       if (mounted) setState(() => _discovering = false);
@@ -4542,7 +4530,7 @@ final class _DirectMatterAddDeviceScreenState
         !payload.startsWith('MT:') ||
         (!_sharedDevice && ssid.isEmpty)) {
       setState(() {
-        _error = 'نام دستگاه، کد اتصال و نام شبکهٔ وای‌فای را بررسی کنید.';
+        _error = 'نام دستگاه، کد اتصال و نام شبکه وای‌فای را بررسی کنید.';
       });
       return;
     }
@@ -4553,7 +4541,7 @@ final class _DirectMatterAddDeviceScreenState
       _error = null;
       _stage = _pendingDevice == null
           ? 'در حال اتصال دستگاه… گوشی را نزدیک آن نگه دارید.'
-          : 'در حال ذخیرهٔ دستگاه…';
+          : 'در حال ذخیره دستگاه…';
     });
     try {
       if (_pendingDevice == null) {
@@ -4685,32 +4673,45 @@ final class _DirectMatterAddDeviceScreenState
         body: ListView(
           padding: const EdgeInsets.all(24),
           children: <Widget>[
-            _CommissioningProgress(currentStep: _step),
+            _CommissioningProgress(currentStep: _step, shared: _sharedDevice),
             const SizedBox(height: 20),
             AppText(
-              titles[_step],
+              _sharedDevice && _step == 2 ? 'نام دستگاه' : titles[_step],
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 24),
             if (_step == 0) ...<Widget>[
-              const Icon(Icons.qr_code_2, size: 80),
-              const SizedBox(height: 16),
-              const AppText(
-                'کد QR روی دستگاه یا جعبه را اسکن کنید. هنگام درخواست، به دوربین اجازه دهید.',
+              Card(
+                color: ManisaColors.softMint,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        size: 52,
+                        color: ManisaColors.teal,
+                      ),
+                      const SizedBox(height: 12),
+                      AppText(
+                        _sharedDevice
+                            ? 'کد QR موقت را از گوشی صاحب دستگاه اسکن کنید. وارد کردن رمز وای‌فای لازم نیست.'
+                            : 'کد QR روی دستگاه یا جعبه را اسکن کنید. هنگام درخواست، به دوربین اجازه دهید.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: _discovering ? null : _scan,
+                        child: const AppText('اسکن کد QR'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _discovering ? null : _scan,
-                icon: const Icon(Icons.qr_code_scanner),
-                label: const AppText('اسکن کد QR'),
-              ),
-              const SizedBox(height: 16),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const AppText('دستگاه اشتراکی'),
-                subtitle: const AppText(
-                  'کد QR موقت را از گوشی صاحب دستگاه اسکن کنید. وارد کردن رمز وای‌فای لازم نیست.',
-                ),
                 value: _sharedDevice,
                 onChanged: _discovering
                     ? null
@@ -4718,6 +4719,13 @@ final class _DirectMatterAddDeviceScreenState
                         _sharedDevice = value;
                       }),
               ),
+              const Divider(),
+              const SizedBox(height: 12),
+              AppText(
+                'روش‌های دیگر',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
               if (!_sharedDevice) ...[
                 OutlinedButton.icon(
                   onPressed: _discovering
@@ -4726,6 +4734,7 @@ final class _DirectMatterAddDeviceScreenState
                   icon: const Icon(Icons.nfc),
                   label: const AppText('خواندن تگ NFC'),
                 ),
+                const SizedBox(height: 16),
               ],
               TextField(
                 controller: _payload,
@@ -4743,7 +4752,7 @@ final class _DirectMatterAddDeviceScreenState
               const SizedBox(height: 16),
               AppText(
                 _sharedDevice
-                    ? 'گوشی را به شبکهٔ دستگاه وصل کنید و از کد معتبر استفاده کنید. بازنشانی دستگاه لازم نیست.'
+                    ? 'گوشی را به شبکه دستگاه وصل کنید و از کد معتبر استفاده کنید. بازنشانی دستگاه لازم نیست.'
                     : 'دستگاه را روشن و گوشی را نزدیک آن نگه دارید.',
               ),
               const SizedBox(height: 16),
@@ -4760,7 +4769,7 @@ final class _DirectMatterAddDeviceScreenState
             if (_step == 2) ...<Widget>[
               if (!_sharedDevice) ...[
                 const AppText(
-                  'شبکهٔ خانه را انتخاب کنید. بیشتر دستگاه‌ها با وای‌فای ۲٫۴ گیگاهرتز کار می‌کنند.',
+                  'شبکه خانه را انتخاب کنید. بیشتر دستگاه‌ها با وای‌فای ۲٫۴ گیگاهرتز کار می‌کنند.',
                 ),
                 OutlinedButton.icon(
                   onPressed: _discovering || _adding ? null : _useCurrentWifi,
@@ -4785,7 +4794,7 @@ final class _DirectMatterAddDeviceScreenState
                   autocorrect: false,
                   enableSuggestions: false,
                   decoration: InputDecoration(
-                    labelText: context.tr('نام شبکهٔ وای‌فای'),
+                    labelText: context.tr('نام شبکه وای‌فای'),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -4799,7 +4808,9 @@ final class _DirectMatterAddDeviceScreenState
                   decoration: InputDecoration(
                     labelText: context.tr('رمز وای‌فای'),
                     suffixIcon: IconButton(
-                      tooltip: _showPassword ? 'پنهان‌کردن رمز' : 'نمایش رمز',
+                      tooltip: context.tr(
+                        _showPassword ? 'پنهان‌کردن رمز' : 'نمایش رمز',
+                      ),
                       onPressed: () =>
                           setState(() => _showPassword = !_showPassword),
                       icon: Icon(
@@ -4811,7 +4822,7 @@ final class _DirectMatterAddDeviceScreenState
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _rememberWifi,
-                  title: const AppText('ذخیرهٔ رمز روی این گوشی'),
+                  title: const AppText('ذخیره رمز روی این گوشی'),
                   onChanged: _adding
                       ? null
                       : (value) =>
@@ -4837,7 +4848,7 @@ final class _DirectMatterAddDeviceScreenState
                               );
                           }
                         },
-                  child: const AppText('پاک‌کردن رمز ذخیره‌شدهٔ این شبکه'),
+                  child: const AppText('پاک‌کردن رمز ذخیره‌شده این شبکه'),
                 ),
               ],
               const SizedBox(height: 20),
@@ -4886,7 +4897,7 @@ final class _DirectMatterAddDeviceScreenState
                   _adding
                       ? 'در حال اتصال…'
                       : _pendingDevice != null
-                      ? 'ذخیرهٔ دوباره'
+                      ? 'ذخیره دوباره'
                       : 'اتصال دستگاه',
                 ),
               ),
@@ -4905,7 +4916,11 @@ final class _DirectMatterAddDeviceScreenState
 }
 
 final class _CommissioningProgress extends StatelessWidget {
-  const _CommissioningProgress({required this.currentStep});
+  const _CommissioningProgress({
+    required this.currentStep,
+    required this.shared,
+  });
+  final bool shared;
 
   final int currentStep;
 
@@ -4913,23 +4928,26 @@ final class _CommissioningProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     const labels = <String>['کد', 'آماده‌سازی', 'وای‌فای'];
     final progress = context.tr(
-      'مرحلهٔ ${toPersianDigits(currentStep + 1)} از ۳',
+      'مرحله ${toPersianDigits(currentStep + 1)} از ۳',
     );
-    final step = context.tr(labels[currentStep]);
+    final step = context.tr(
+      shared && currentStep == 2 ? 'نام دستگاه' : labels[currentStep],
+    );
     return Semantics(
       label: '$progress. $step',
       excludeSemantics: true,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: 8,
             children: <Widget>[
               Text(
                 progress,
                 style: Theme.of(context).textTheme.labelLarge
                     ?.copyWith(color: ManisaColors.tealPressed),
               ),
-              const Spacer(),
               Text(
                 step,
                 style: Theme.of(context).textTheme.bodyMedium
@@ -4974,19 +4992,19 @@ final class _MatterErrorNotice extends StatelessWidget {
     if (error.contains('matter_ble_failed'))
       return 'دستگاه پیدا نشد. گوشی را نزدیک دستگاه ببرید و بلوتوث و حالت اتصال دستگاه را بررسی کنید.';
     if (error.startsWith('Remove failed'))
-      return 'حذف تأیید نشد و دستگاه هنوز در فهرست است. اتصال را بررسی کنید و دوباره تلاش کنید.';
+      return 'حذف تایید نشد و دستگاه هنوز در فهرست است. اتصال را بررسی کنید و دوباره تلاش کنید.';
     if (error.startsWith('Command failed'))
-      return 'تغییر وضعیت تأیید نشد. وضعیت دستگاه را دوباره بررسی کنید.';
+      return 'تغییر وضعیت تایید نشد. وضعیت دستگاه را دوباره بررسی کنید.';
     if (error.startsWith('Sensor read failed'))
       return 'مقدار تازه‌ای از سنسور دریافت نشد. اتصال دستگاه را بررسی کنید و دوباره تلاش کنید.';
     if (error.startsWith('Color command failed'))
-      return 'رنگ جدید تأیید نشد. برای دیدن رنگ دستگاه، وضعیت را دوباره بررسی کنید.';
+      return 'رنگ جدید تایید نشد. برای دیدن رنگ دستگاه، وضعیت را دوباره بررسی کنید.';
     if (error.startsWith('Level command failed'))
-      return 'شدت نور جدید تأیید نشد. وضعیت دستگاه را دوباره بررسی کنید.';
+      return 'شدت نور جدید تایید نشد. وضعیت دستگاه را دوباره بررسی کنید.';
     if (error.startsWith('Could not save discovered channels'))
       return 'کنترل‌های جدید دستگاه ذخیره نشدند. وضعیت را دوباره بررسی کنید.';
     if (error.startsWith('Could not refresh') || error.startsWith('Realtime'))
-      return 'وضعیت تازه‌ای دریافت نشد. برق دستگاه و اتصال به شبکهٔ خانه را بررسی کنید.';
+      return 'وضعیت تازه‌ای دریافت نشد. برق دستگاه و اتصال به شبکه خانه را بررسی کنید.';
     if (error.contains('initialization') || error.contains('not available'))
       return 'مانیسا نتوانست اتصال را برقرار کند. مجوزهای برنامه را بررسی کنید و دوباره تلاش کنید.';
     if (error.contains('PlatformException') ||
@@ -5009,7 +5027,7 @@ final class _MatterErrorNotice extends StatelessWidget {
       if (message != error)
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          title: const AppText('جزئیات فنی برای پشتیبانی'),
+          title: const AppText('اطلاعات فنی برای پشتیبانی'),
           children: <Widget>[
             SelectableText(
               // Native exception messages can contain setup data; expose only
@@ -5196,7 +5214,7 @@ final class _HomeNameDialogState extends State<_HomeNameDialog> {
       onSubmitted: (_) => _submit(),
       decoration: InputDecoration(
         labelText: context.tr('نام خانه'),
-        helperText: context.tr('مثلاً خانهٔ ما'),
+        helperText: context.tr('مثلاً خانه ما'),
         errorText: _error == null ? null : context.tr(_error!),
       ),
     ),
@@ -5394,7 +5412,7 @@ final class _ChannelNamesDialogState extends State<_ChannelNamesDialog> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             const AppText(
-              'برای تشخیص هر خروجی، آن را با دکمهٔ «امتحان این خروجی» آزمایش کنید.',
+              'برای تشخیص هر خروجی، آن را با دکمه «امتحان این خروجی» آزمایش کنید.',
             ),
             const SizedBox(height: 16),
             for (

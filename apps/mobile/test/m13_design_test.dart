@@ -118,6 +118,12 @@ void main() {
       locale.dispose();
     },
   );
+  test('Persian UI copy has no hamza, Arabic and user names are preserved', () {
+    final marks = RegExp('[ءأإؤئۀٕٔ]');
+    expect(ManisaCopy.translations.keys.where(marks.hasMatch), isEmpty);
+    expect(const ManisaCopy('ar').text('افزودن'), 'إضافة');
+    expect(const ManisaCopy('fa').text('خانهٔ پوریا'), 'خانهٔ پوریا');
+  });
   test('locale copy and numeric formatting', () {
     expect(const ManisaCopy('en').text('افزودن اتاق'), 'Add room');
     expect(const ManisaCopy('ar').text('افزودن اتاق'), 'إضافة غرفة');
@@ -157,7 +163,7 @@ void main() {
         copy.text('آخرین وضعیت: ۱ از ۲ خروجی روشن · ۱ نامشخص'),
         'Last confirmed: 1 of 2 outputs on · 1 unknown',
       );
-      expect(copy.text('مرحلهٔ ۱ از ۳'), 'Step 1 of 3');
+      expect(copy.text('مرحله ۱ از ۳'), 'Step 1 of 3');
       expect(copy.text('۰۷:۰۰ · شنبه، دوشنبه'), '07:00 · Saturday, Monday');
     },
   );
@@ -230,20 +236,64 @@ void main() {
       throwsFormatException,
     );
   });
-  testWidgets('one top add menu leads to device and room creation', (
+  testWidgets(
+    'one welcome action becomes one header action after adding a room',
+    (tester) async {
+      await tester.pumpWidget(
+        ManisaDirectApp(
+          controller: TestController(),
+          deviceStore: TestDevices(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('افزودن'), findsOneWidget);
+      expect(find.byIcon(Icons.add), findsNothing);
+      expect(find.text('افزودن دستگاه یا اتاق'), findsOneWidget);
+      expect(find.textContaining('آخرین بررسی'), findsNothing);
+      await tester.tap(find.byTooltip('افزودن'));
+      await tester.pumpAndSettle();
+      expect(find.text('افزودن به خانه'), findsOneWidget);
+      expect(find.text('افزودن دستگاه'), findsOneWidget);
+      await tester.tap(find.text('افزودن اتاق'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'آشپزخانه');
+      await tester.tap(find.text('ساخت اتاق'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('افزودن'), findsOneWidget);
+      expect(find.text('افزودن دستگاه یا اتاق'), findsNothing);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.text('آشپزخانه'), findsOneWidget);
+      expect(find.textContaining('آخرین بررسی'), findsNothing);
+      await tester.tap(find.byTooltip('افزودن'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('افزودن دستگاه'));
+      await tester.pumpAndSettle();
+      expect(find.text('اسکن کد QR'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets('add menu stays reachable at 320dp with large text', (
     tester,
   ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 620));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       ManisaDirectApp(controller: TestController(), deviceStore: TestDevices()),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('افزودن'));
+    final add = find.byKey(const ValueKey('home-add'));
+    await tester.ensureVisible(add);
     await tester.pumpAndSettle();
-    expect(find.text('افزودن به خانه'), findsOneWidget);
-    expect(find.text('افزودن دستگاه'), findsOneWidget);
-    await tester.tap(find.text('افزودن اتاق'));
+    await tester.tap(add);
     await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsOneWidget);
+    final room = find.text('افزودن اتاق');
+    await tester.ensureVisible(room);
+    await tester.pumpAndSettle();
+    expect(room.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets(
@@ -326,16 +376,16 @@ void main() {
       await tester.tap(find.text('اعمال رنگ'));
       await tester.pumpAndSettle();
       expect(sent, [1, 2]);
-      expect(find.textContaining('تأییدنشده: ۱'), findsOneWidget);
+      expect(find.textContaining('تاییدنشده: ۱'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
       expect(sent, [1, 2]);
       secondWorks = true;
       await tester.scrollUntilVisible(
-        find.text('تلاش مجدد موارد تأییدنشده'),
+        find.text('تلاش مجدد موارد تاییدنشده'),
         150,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('تلاش مجدد موارد تأییدنشده'));
+      await tester.tap(find.text('تلاش مجدد موارد تاییدنشده'));
       await tester.pumpAndSettle();
       expect(sent, [1, 2, 2]);
       await tester.pumpWidget(const SizedBox.shrink());

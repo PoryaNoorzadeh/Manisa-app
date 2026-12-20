@@ -191,7 +191,8 @@ void main() {
 
   group('ManisaHomeProfile', () {
     test('defaults legacy installs and round trips a custom name', () {
-      expect(const ManisaHomeProfile().name, 'خانهٔ من');
+      expect(const ManisaHomeProfile().name, 'خانه من');
+      expect(ManisaHomeProfile.fromJson({'name': 'خانهٔ من'}).name, 'خانه من');
 
       final renamed = const ManisaHomeProfile().rename('  خانهٔ پوریا  ');
       final decoded = ManisaHomeProfile.fromJson(renamed.toJson());

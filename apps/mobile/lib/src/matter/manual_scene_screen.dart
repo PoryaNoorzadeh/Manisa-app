@@ -247,7 +247,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                       onPressed: () {
                         widget.runner.cancel();
                       },
-                      child: const AppText('توقف ادامهٔ اجرا'),
+                      child: const AppText('توقف ادامه اجرا'),
                     ),
                   ],
                   for (final scene in _scenes)
@@ -290,7 +290,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                                           ? null
                                           : () => _run(scene, retry: true),
                                       child: const AppText(
-                                        'تلاش مجدد موارد تأییدنشده',
+                                        'تلاش مجدد موارد تاییدنشده',
                                       ),
                                     ),
                                   TextButton(
@@ -324,8 +324,8 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
   }
 
   String _status(SceneActionStatus status) => switch (status) {
-    SceneActionStatus.confirmed => 'تأیید شد',
-    SceneActionStatus.failed => 'تأیید نشد',
+    SceneActionStatus.confirmed => 'تایید شد',
+    SceneActionStatus.failed => 'تایید نشد',
     SceneActionStatus.cancelled => 'متوقف شد',
     SceneActionStatus.unknown => 'نتیجه نامشخص',
     SceneActionStatus.unavailable => 'در دسترس نیست',
@@ -379,11 +379,11 @@ final class _SceneEditorState extends State<_SceneEditor> {
         context: context,
         builder: (context) => AlertDialog(
           title: const AppText('تغییرات ذخیره نشده‌اند'),
-          content: const AppText('بدون ذخیرهٔ تغییرات خارج می‌شوید؟'),
+          content: const AppText('بدون ذخیره تغییرات خارج می‌شوید؟'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const AppText('ادامهٔ ویرایش'),
+              child: const AppText('ادامه ویرایش'),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),

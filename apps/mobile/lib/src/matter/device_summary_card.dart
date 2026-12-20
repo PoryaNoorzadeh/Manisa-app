@@ -203,7 +203,7 @@ final class DeviceSummaryCard extends StatelessWidget {
                   onPressed: onOpen,
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                  label: const AppText('کنترل دستگاه'),
+                  label: AppText(sensorOnly ? 'مشاهده وضعیت' : 'کنترل دستگاه'),
                 ),
                 if (unavailable || errorMessage != null)
                   TextButton(

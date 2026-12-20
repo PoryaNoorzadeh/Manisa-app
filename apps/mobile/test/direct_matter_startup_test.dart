@@ -1132,7 +1132,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('افزودن دستگاه'));
     await tester.pumpAndSettle();
-    expect(find.text('مرحلهٔ ۱ از ۳'), findsOneWidget);
+    expect(find.text('مرحله ۱ از ۳'), findsOneWidget);
     expect(find.text('کد اتصال'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1180,7 +1180,7 @@ void main() {
         succeeds ? findsNothing : findsOneWidget,
       );
       if (!succeeds)
-        expect(find.textContaining('حذف تأیید نشد'), findsOneWidget);
+        expect(find.textContaining('حذف تایید نشد'), findsOneWidget);
     });
   }
 
@@ -1297,7 +1297,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      Directionality.of(tester.element(find.text('خانهٔ من'))),
+      Directionality.of(tester.element(find.text('خانه من'))),
       TextDirection.rtl,
     );
     await tester.tap(find.byTooltip('افزودن'));
@@ -1316,7 +1316,7 @@ void main() {
     await tester.ensureVisible(find.text('ادامه'));
     await tester.tap(find.text('ادامه'));
     await tester.pumpAndSettle();
-    expect(find.text('نام شبکهٔ وای‌فای'), findsOneWidget);
+    expect(find.text('نام شبکه وای‌فای'), findsOneWidget);
     final password = tester.widget<TextField>(find.byType(TextField).at(1));
     expect(password.obscureText, isTrue);
     expect(password.textDirection, TextDirection.ltr);
@@ -1731,7 +1731,7 @@ void main() {
     control.onChanged!(false);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('تغییر وضعیت تأیید نشد'), findsOneWidget);
+    expect(find.textContaining('تغییر وضعیت تایید نشد'), findsOneWidget);
     final afterFailure = tester.widget<OutputPowerTile>(
       find.byType(OutputPowerTile),
     );
@@ -1883,7 +1883,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('خانهٔ من'), findsOneWidget);
+    expect(find.text('خانه من'), findsOneWidget);
     await tester.tap(find.text('تنظیمات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('نام خانه'));

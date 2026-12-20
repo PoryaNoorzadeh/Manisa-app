@@ -167,7 +167,7 @@ void main() {
       await tester.tap(find.text('اجرا'));
       await tester.pumpAndSettle();
       expect(calls, 1);
-      expect(find.textContaining('تأیید شد'), findsOneWidget);
+      expect(find.textContaining('تایید شد'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
@@ -345,7 +345,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('تغییرات ذخیره نشده‌اند'), findsOneWidget);
-      await tester.tap(find.text('ادامهٔ ویرایش'));
+      await tester.tap(find.text('ادامه ویرایش'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('scene-next')));
       await tester.pumpAndSettle();
@@ -524,7 +524,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('اجرا'));
       await tester.pump();
-      await tester.tap(find.text('توقف ادامهٔ اجرا'));
+      await tester.tap(find.text('توقف ادامه اجرا'));
       await tester.pump();
       pending.complete(true);
       await tester.pumpAndSettle();

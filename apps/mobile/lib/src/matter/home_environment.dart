@@ -27,7 +27,8 @@ class HomeEnvironment extends StatelessWidget {
   final String? roomId;
   @override
   Widget build(BuildContext context) {
-    final readings = <(DirectMatterDevice, SensorMetric, SensorObservation?)>[];
+    final sources =
+        <DirectMatterDevice, List<(SensorMetric, SensorObservation?)>>{};
     for (final metric in [SensorMetric.temperature, SensorMetric.humidity]) {
       for (final device in devices) {
         if (roomId != null &&
@@ -38,108 +39,77 @@ class HomeEnvironment extends StatelessWidget {
           (e) => e.value.contains(metric),
         );
         if (entries.isEmpty) continue;
-        readings.add((
-          device,
+        (sources[device] ??= []).add((
           metric,
           observations['${device.nodeId}:${entries.first.key}'],
         ));
         break;
       }
     }
-    if (readings.isEmpty) return const SizedBox.shrink();
-    final copy = ManisaCopy.of(context);
+    if (sources.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final theme = Theme.of(context).textTheme;
-        final single =
+        final stack =
             MediaQuery.textScalerOf(context).scale(14) > 20 ||
-            constraints.maxWidth < 300;
-        final width = single
+            constraints.maxWidth < 320;
+        final width = stack || sources.length == 1
             ? constraints.maxWidth
             : (constraints.maxWidth - 12) / 2;
         return Wrap(
           spacing: 12,
           runSpacing: 12,
           children: [
-            for (final r in readings)
+            for (final source in sources.entries)
               SizedBox(
                 width: width,
                 child: Card(
+                  clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () => onOpen(r.$1.nodeId),
-                    borderRadius: BorderRadius.circular(20),
+                    key: ValueKey('climate-${source.key.nodeId}'),
+                    onTap: () => onOpen(source.key.nodeId),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
+                        horizontal: 16,
                         vertical: 12,
                       ),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
+                          if (!stack && source.value.length == 2)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final (metric, observation)
+                                    in source.value)
+                                  Expanded(
+                                    child: _reading(
+                                      context,
+                                      metric,
+                                      observation,
+                                    ),
+                                  ),
+                              ],
+                            )
+                          else
+                            for (final (metric, observation) in source.value)
+                              _reading(context, metric, observation),
+                          const SizedBox(height: 6),
                           Row(
                             children: [
-                              Icon(
-                                r.$2 == SensorMetric.temperature
-                                    ? Icons.thermostat_outlined
-                                    : Icons.water_drop_outlined,
-                                color: ManisaColors.teal,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
                               Expanded(
-                                child: AppText(
-                                  sensorMetricLabel(r.$2),
-                                  style: theme.bodyMedium?.copyWith(
-                                    color: ManisaColors.mutedInk,
-                                  ),
+                                child: Text(
+                                  roomName(source.key.nodeId) ??
+                                      source.key.name,
+                                  style: Theme.of(context).textTheme.bodySmall,
                                 ),
+                              ),
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: ManisaColors.teal,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            r.$3?.values[r.$2] == null
-                                ? '—'
-                                : copy.number(
-                                    formatSensorValue(
-                                      r.$2,
-                                      r.$3!.values[r.$2]!,
-                                    ),
-                                  ),
-                            textDirection: TextDirection.ltr,
-                            style: theme.headlineMedium,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            roomName(r.$1.nodeId) ?? r.$1.name,
-                            style: theme.bodySmall,
-                          ),
-                          if (r.$3?.isStale(r.$2, now) == true)
-                            const Wrap(
-                              spacing: 4,
-                              children: [
-                                Icon(
-                                  Icons.update,
-                                  size: 16,
-                                  color: ManisaColors.warning,
-                                ),
-                                AppText(
-                                  'آخرین مقدار ثبت‌شده',
-                                  style: TextStyle(
-                                    color: ManisaColors.warning,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          if (r.$3?.values[r.$2] == null)
-                            const AppText(
-                              'دریافت نشده',
-                              style: TextStyle(
-                                color: ManisaColors.mutedInk,
-                                fontSize: 11,
-                              ),
-                            ),
                         ],
                       ),
                     ),
@@ -149,6 +119,60 @@ class HomeEnvironment extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _reading(
+    BuildContext context,
+    SensorMetric metric,
+    SensorObservation? observation,
+  ) {
+    final theme = Theme.of(context).textTheme;
+    final value = observation?.values[metric];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              metric == SensorMetric.temperature
+                  ? Icons.thermostat_outlined
+                  : Icons.water_drop_outlined,
+              color: ManisaColors.teal,
+              size: 20,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: AppText(
+                sensorMetricLabel(metric),
+                style: theme.bodyMedium?.copyWith(color: ManisaColors.mutedInk),
+              ),
+            ),
+          ],
+        ),
+        if (value == null)
+          const AppText(
+            'دریافت نشده',
+            style: TextStyle(color: ManisaColors.mutedInk),
+          )
+        else
+          Text(
+            ManisaCopy.of(context).number(formatSensorValue(metric, value)),
+            textDirection: TextDirection.ltr,
+            style: theme.headlineMedium,
+          ),
+        if (observation?.isStale(metric, now) == true)
+          const Wrap(
+            spacing: 4,
+            children: [
+              Icon(Icons.update, size: 16, color: ManisaColors.warning),
+              AppText(
+                'آخرین مقدار ثبت‌شده',
+                style: TextStyle(color: ManisaColors.warning),
+              ),
+            ],
+          ),
+      ],
     );
   }
 }

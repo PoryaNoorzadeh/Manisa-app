@@ -175,7 +175,7 @@ final class ManisaCopy {
     final title = RegExp(r'^اتاق «(.+)»$').firstMatch(source);
     if (title != null) return en ? 'Room “${title[1]}”' : 'غرفة «${title[1]}»';
     final schedule = RegExp(
-      r'^زمان‌بندی «(.+)» (اجرا و تأیید شد\.|کامل تأیید نشد\. وضعیت خروجی‌ها را بررسی کنید\.)$',
+      r'^زمان‌بندی «(.+)» (اجرا و تایید شد\.|کامل تایید نشد\. وضعیت خروجی‌ها را بررسی کنید\.)$',
     ).firstMatch(source);
     if (schedule != null) {
       final confirmed = schedule[2]!.startsWith('اجرا');
@@ -188,7 +188,7 @@ final class ManisaCopy {
 
   static final templates = <(RegExp, List<String>)>[
     (
-      RegExp(r'^مرحلهٔ ([۰-۹0-9]+) از ([۰-۹0-9]+)$'),
+      RegExp(r'^مرحله ([۰-۹0-9]+) از ([۰-۹0-9]+)$'),
       ['Step {1} of {2}', 'الخطوة {1} من {2}'],
     ),
     (
@@ -199,7 +199,7 @@ final class ManisaCopy {
     (RegExp(r'^اندازه‌گیری ([۰-۹0-9]+)$'), ['Measurement {1}', 'القياس {1}']),
     (RegExp(r'^([۰-۹0-9]+) درصد$'), ['{1} percent', '{1} بالمئة']),
     (
-      RegExp(r'^([۰-۹0-9]+) دستگاه در شبکهٔ خانه در دسترس است\.$'),
+      RegExp(r'^([۰-۹0-9]+) دستگاه در شبکه خانه در دسترس است\.$'),
       [
         '{1} devices available on your home network.',
         'عدد الأجهزة المتاحة على شبكة المنزل: {1}.',
@@ -224,7 +224,7 @@ final class ManisaCopy {
       ['Unavailable devices: {1}', 'الأجهزة غير المتاحة: {1}'],
     ),
     (
-      RegExp(r'^([۰-۹0-9]+) وسیله در شبکهٔ خانه آماده است\.$'),
+      RegExp(r'^([۰-۹0-9]+) وسیله در شبکه خانه آماده است\.$'),
       [
         '{1} devices ready on your home network.',
         '{1} أجهزة جاهزة على شبكة المنزل.',
@@ -238,13 +238,13 @@ final class ManisaCopy {
           "The device will be removed from this phone only. Reconnecting may require a factory reset.",
           "سيُزال الجهاز من قائمة هذا الهاتف فقط. قد تتطلب إعادة توصيله إعادة ضبط المصنع.",
         ],
-    "برای افزودن دوبارهٔ دستگاه، آن را در حالت اتصال قرار دهید.": [
+    "برای افزودن دوباره دستگاه، آن را در حالت اتصال قرار دهید.": [
       "To add the device again, put it in pairing mode.",
       "لإضافة الجهاز مجددًا، ضعه في وضع الاقتران.",
     ],
     "برق و باتری": ["Mains and battery", "الكهرباء والبطارية"],
     "باتری": ["Battery", "بطارية"],
-    "تغذیهٔ سیمی": ["Wired power", "طاقة سلكية"],
+    "تغذیه سیمی": ["Wired power", "طاقة سلكية"],
     "منبع تغذیه": ["Power source", "مصدر الطاقة"],
     "منبع": ["Source", "المصدر"],
     "فعال": ["Active", "نشط"],
@@ -280,8 +280,8 @@ final class ManisaCopy {
       "Device update available",
       "يتوفر تحديث للجهاز",
     ],
-    "نسخهٔ نصب‌شده": ["Installed version", "الإصدار المثبّت"],
-    "نسخهٔ جدید": ["New version", "الإصدار الجديد"],
+    "نسخه نصب‌شده": ["Installed version", "الإصدار المثبّت"],
+    "نسخه جدید": ["New version", "الإصدار الجديد"],
     "تغییرات نسخه": ["Release notes", "ملاحظات الإصدار"],
     "به‌روزرسانی دستگاه شروع شود؟": [
       "Start the device update?",
@@ -333,11 +333,11 @@ final class ManisaCopy {
       "The device is enrolled for updates.",
       "تم تسجيل الجهاز لتلقي التحديثات.",
     ],
-    "سازگاری این دستگاه با به‌روزرسانی تأیید نشد.": [
+    "سازگاری این دستگاه با به‌روزرسانی تایید نشد.": [
       "Couldn’t confirm that this device supports the update.",
       "تعذّر التأكد من أن هذا الجهاز يدعم التحديث.",
     ],
-    "نسخهٔ جدید تغییر کرده است. پیش از نصب، تغییرات نسخه را دوباره بخوانید.": [
+    "نسخه جدید تغییر کرده است. پیش از نصب، تغییرات نسخه را دوباره بخوانید.": [
       "The available version has changed. Review the release notes again before installing.",
       "تغيّر الإصدار المتاح. راجع ملاحظات الإصدار مجددًا قبل التثبيت.",
     ],
@@ -353,15 +353,15 @@ final class ManisaCopy {
       "The device didn’t accept the update request. Check its connection.",
       "لم يقبل الجهاز طلب التحديث. تحقّق من اتصاله.",
     ],
-    "نصب نسخهٔ جدید روی دستگاه تأیید شد.": [
+    "نصب نسخه جدید روی دستگاه تایید شد.": [
       "The new version is installed.",
       "تأكّد تثبيت الإصدار الجديد على الجهاز.",
     ],
-    "نسخهٔ نصب‌شده با نسخهٔ انتخاب‌شده مطابقت ندارد.": [
+    "نسخه نصب‌شده با نسخه انتخاب‌شده مطابقت ندارد.": [
       "The installed version differs from the selected version.",
       "يختلف الإصدار المثبّت عن الإصدار المحدّد.",
     ],
-    "نصب تأیید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخهٔ جدید» را بزنید.": [
+    "نصب تایید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخه جدید» را بزنید.": [
       "Couldn’t confirm installation. Once the device reconnects, select Check for updates.",
       "تعذّر تأكيد التثبيت. بعد عودة اتصال الجهاز، اختر «التحقق من التحديثات».",
     ],
@@ -371,9 +371,9 @@ final class ManisaCopy {
     ],
     "به‌روزرسانی برنامه": ["App update", "تحديث التطبيق"],
     "کد دسترسی آزمایشی": ["Pilot access code", "رمز الوصول التجريبي"],
-    "ذخیرهٔ کد دسترسی": ["Save access code", "حفظ رمز الوصول"],
+    "ذخیره کد دسترسی": ["Save access code", "حفظ رمز الوصول"],
     "حذف کد دسترسی": ["Remove access code", "حذف رمز الوصول"],
-    "بررسی نسخهٔ جدید": ["Check for updates", "التحقق من التحديثات"],
+    "بررسی نسخه جدید": ["Check for updates", "التحقق من التحديثات"],
     "دانلود به‌روزرسانی": ["Download update", "تنزيل التحديث"],
     "نصب به‌روزرسانی": ["Install update", "تثبيت التحديث"],
     "به‌روزرسانی کامل نشد. دوباره تلاش کنید.": [
@@ -400,28 +400,25 @@ final class ManisaCopy {
       "The update is incompatible with this app.",
       "التحديث غير متوافق مع هذا التطبيق.",
     ],
-    "نسخهٔ جدیدی در دسترس نیست.": [
-      "No update is available.",
-      "لا يتوفر تحديث.",
-    ],
+    "نسخه جدیدی در دسترس نیست.": ["No update is available.", "لا يتوفر تحديث."],
     "این نسخه دیگر در دسترس نیست. نسخه‌های جدید را دوباره بررسی کنید.": [
       "This version is no longer available. Check for updates again.",
       "لم يعد هذا الإصدار متاحًا. تحقّق من التحديثات مجددًا.",
     ],
-    "مجوز نصب را در تنظیمات اندروید تأیید کنید و دوباره «نصب به‌روزرسانی» را بزنید.":
+    "مجوز نصب را در تنظیمات اندروید تایید کنید و دوباره «نصب به‌روزرسانی» را بزنید.":
         [
           "Allow installation in Android settings, then select Install update again.",
           "اسمح بالتثبيت في إعدادات أندرويد، ثم اختر «تثبيت التحديث» مجددًا.",
         ],
-    "فایل نسخه در دسترس نیست یا اندازهٔ آن تغییر کرده.": [
+    "فایل نسخه در دسترس نیست یا اندازه آن تغییر کرده.": [
       "The update file is unavailable or has an invalid size.",
       "ملف التحديث غير متاح أو حجمه غير صالح.",
     ],
-    "اندازهٔ فایل نامعتبر است.": [
+    "اندازه فایل نامعتبر است.": [
       "The update file size is invalid.",
       "حجم ملف التحديث غير صالح.",
     ],
-    "فایل دریافتی با نسخهٔ امضاشده مطابقت ندارد.": [
+    "فایل دریافتی با نسخه امضاشده مطابقت ندارد.": [
       "The download does not match the signed release.",
       "الملف المُنزَّل لا يطابق الإصدار الموقّع.",
     ],
@@ -448,7 +445,7 @@ final class ManisaCopy {
     'رنگ انتخاب‌شده': ['Selected color', 'اللون المحدد'],
     'نور': ['Brightness', 'السطوع'],
     "خانه": ["Home", "الرئيسية"],
-    "خانهٔ من": ["My home", "بيتي"],
+    "خانه من": ["My home", "بيتي"],
     "روال‌ها": ["Routines", "الروتين"],
     "تنظیمات": ["Settings", "الإعدادات"],
     "افزودن": ["Add", "إضافة"],
@@ -456,7 +453,7 @@ final class ManisaCopy {
     "افزودن دستگاه": ["Add device", "إضافة جهاز"],
     "افزودن اتاق": ["Add room", "إضافة غرفة"],
     "اتاق‌ها": ["Rooms", "الغرف"],
-    "همهٔ اتاق‌ها": ["All rooms", "كل الغرف"],
+    "همه اتاق‌ها": ["All rooms", "كل الغرف"],
     "بدون اتاق": ["No room", "بلا غرفة"],
     "نام خانه": ["Home name", "اسم المنزل"],
     "نام اتاق": ["Room name", "اسم الغرفة"],
@@ -517,22 +514,22 @@ final class ManisaCopy {
     "زبان برنامه": ["App language", "لغة التطبيق"],
     "پیش‌فرض": ["Default", "الافتراضية"],
     "خانه و مانیسا": ["Your home", "منزلك"],
-    "تنظیمات کم‌استفاده اینجا می‌مانند تا صفحهٔ کنترل ساده بماند.": [
+    "تنظیمات کم‌استفاده اینجا می‌مانند تا صفحه کنترل ساده بماند.": [
       "Manage your home and preferences.",
       "إدارة منزلك وتفضيلاتك.",
     ],
     "دستگاه‌های اضافه‌شده": ["Added devices", "الأجهزة المضافة"],
-    "اتصال به شبکهٔ خانه": ["Home network connection", "الاتصال بشبكة المنزل"],
-    "برای کنترل دستگاه‌ها، گوشی را به شبکهٔ خانه وصل کنید.": [
+    "اتصال به شبکه خانه": ["Home network connection", "الاتصال بشبكة المنزل"],
+    "برای کنترل دستگاه‌ها، گوشی را به شبکه خانه وصل کنید.": [
       "Connect your phone to your home network to control devices.",
       "صِل هاتفك بشبكة المنزل للتحكم بالأجهزة.",
     ],
     "راهنمای پشتیبانی": ["Support information", "معلومات الدعم"],
-    "برای گزارش مشکل اتصال، جزئیات فنی را از صفحهٔ دستگاه بردارید.": [
+    "برای گزارش مشکل اتصال، اطلاعات فنی را از صفحه دستگاه بردارید.": [
       "When reporting a connection issue, include the details from the device screen.",
       "عند الإبلاغ عن مشكلة في الاتصال، أرفق التفاصيل من شاشة الجهاز.",
     ],
-    "مثلاً خانهٔ ما": ["For example, Our home", "مثلاً، منزلنا"],
+    "مثلاً خانه ما": ["For example, Our home", "مثلاً، منزلنا"],
     "مثلاً پذیرایی یا اتاق خواب": [
       "For example, Living room or Bedroom",
       "مثلاً، المعيشة أو غرفة النوم",
@@ -647,11 +644,11 @@ final class ManisaCopy {
       "تغيرت إمكانات الإضاءة؛ أزل إعدادات الإضاءة هذه",
     ],
     "تغییرات ذخیره نشده‌اند": ["Unsaved changes", "تغييرات غير محفوظة"],
-    "بدون ذخیرهٔ تغییرات خارج می‌شوید؟": [
+    "بدون ذخیره تغییرات خارج می‌شوید؟": [
       "Leave without saving your changes?",
       "هل تريد الخروج دون حفظ تغييراتك؟",
     ],
-    "ادامهٔ ویرایش": ["Keep editing", "متابعة التعديل"],
+    "ادامه ویرایش": ["Keep editing", "متابعة التعديل"],
     "خروج بدون ذخیره": ["Discard changes", "تجاهل التغييرات"],
     "حذف سناریو؟": ["Delete scene?", "حذف المشهد؟"],
     "سناریو حذف نشد. دوباره تلاش کنید.": [
@@ -671,8 +668,8 @@ final class ManisaCopy {
       "Running the scene and checking the outputs…",
       "جارٍ تشغيل المشهد والتحقق من حالة المخارج…",
     ],
-    "توقف ادامهٔ اجرا": ["Stop remaining actions", "إيقاف الإجراءات المتبقية"],
-    "تلاش مجدد موارد تأییدنشده": [
+    "توقف ادامه اجرا": ["Stop remaining actions", "إيقاف الإجراءات المتبقية"],
+    "تلاش مجدد موارد تاییدنشده": [
       "Retry unconfirmed actions",
       "إعادة المحاولة للإجراءات غير المؤكدة",
     ],
@@ -681,7 +678,7 @@ final class ManisaCopy {
           "Some commands may have run. Retrying sends the same settings to the device again.",
           "ربما نُفّذت بعض الأوامر. تعيد المحاولة إرسال الإعدادات نفسها إلى الجهاز.",
         ],
-    "نور پس‌زمینهٔ کلیدها": ["Switch backlights", "إضاءة المفاتيح الخلفية"],
+    "نور پس‌زمینه کلیدها": ["Switch backlights", "إضاءة المفاتيح الخلفية"],
     "رنگ خانه": ["Home color", "لون المنزل"],
     "رنگ این اتاق": ["Room color", "لون الغرفة"],
     "استفاده از رنگ خانه": ["Use home color", "استخدام لون المنزل"],
@@ -729,18 +726,21 @@ final class ManisaCopy {
     "سبز": ["Green", "أخضر"],
     "آبی": ["Blue", "أزرق"],
     "بنفش": ["Purple", "بنفسجي"],
-    "افزودن کلید، چراغ یا سنسور": [
-      "Add a switch, light or sensor",
-      "إضافة مفتاح أو مصباح أو مستشعر",
+    "افزودن دستگاه یا اتاق": ["Add a device or room", "إضافة جهاز أو غرفة"],
+    "کد روی دستگاه یا جعبه را اسکن کنید.": [
+      "Scan the code on the device or box.",
+      "امسح الرمز على الجهاز أو العلبة.",
     ],
-    "مرتب‌کردن دستگاه‌ها بر اساس اتاق": [
-      "Organize devices by room",
-      "تنظيم الأجهزة حسب الغرفة",
+    "برای دسته‌بندی دستگاه‌ها اتاق بسازید.": [
+      "Group devices by room.",
+      "نظّم أجهزتك حسب الغرفة.",
     ],
-    "اولین دستگاه خود را اضافه کنید": [
-      "Add your first device",
-      "أضف جهازك الأول",
+    "دستگاه‌های خانه را از همین‌جا کنترل کنید.": [
+      "Control your home devices from here.",
+      "تحكّم في أجهزة منزلك من هنا.",
     ],
+    "روش‌های دیگر": ["Other options", "خيارات أخرى"],
+    "مشاهده وضعیت": ["View readings", "عرض القراءات"],
     "هنوز دستگاهی به این اتاق اضافه نکرده‌اید": [
       "No devices in this room yet",
       "لم تضف أي جهاز إلى هذه الغرفة بعد",
@@ -775,7 +775,7 @@ final class ManisaCopy {
       "Keep the device on and your phone nearby.",
       "أبقِ الجهاز قيد التشغيل والهاتف قريبًا منه.",
     ],
-    "گوشی را به شبکهٔ دستگاه وصل کنید و از کد معتبر استفاده کنید. بازنشانی دستگاه لازم نیست.":
+    "گوشی را به شبکه دستگاه وصل کنید و از کد معتبر استفاده کنید. بازنشانی دستگاه لازم نیست.":
         [
           "Connect to the device’s network and use a valid code. A device reset isn’t needed.",
           "صِل الهاتف بشبكة الجهاز واستخدم رمزًا صالحًا. لا حاجة إلى إعادة ضبط الجهاز.",
@@ -790,7 +790,7 @@ final class ManisaCopy {
           "Turn on Bluetooth and Wi-Fi. Allow access to nearby devices when prompted. Older Android versions may also ask for location access.",
           "شغّل البلوتوث وواي فاي. اسمح بالوصول إلى الأجهزة القريبة عند الطلب. قد تطلب إصدارات أندرويد الأقدم إذن الموقع أيضًا.",
         ],
-    "شبکهٔ خانه را انتخاب کنید. بیشتر دستگاه‌ها با وای‌فای ۲٫۴ گیگاهرتز کار می‌کنند.":
+    "شبکه خانه را انتخاب کنید. بیشتر دستگاه‌ها با وای‌فای ۲٫۴ گیگاهرتز کار می‌کنند.":
         [
           "Choose your home network. Most devices work with 2.4 GHz Wi-Fi.",
           "اختر شبكة المنزل. تعمل معظم الأجهزة مع واي فاي بتردد ٢٫٤ غيغاهرتز.",
@@ -801,15 +801,15 @@ final class ManisaCopy {
     ],
     "نمایش شبکه‌های وای‌فای": ["Show Wi-Fi networks", "عرض شبكات واي فاي"],
     "انتخاب وای‌فای": ["Choose Wi-Fi", "اختيار شبكة واي فاي"],
-    "نام شبکهٔ وای‌فای": ["Wi-Fi network name", "اسم شبكة واي فاي"],
+    "نام شبکه وای‌فای": ["Wi-Fi network name", "اسم شبكة واي فاي"],
     "رمز وای‌فای": ["Wi-Fi password", "كلمة مرور واي فاي"],
     "نمایش رمز": ["Show password", "إظهار كلمة المرور"],
     "پنهان‌کردن رمز": ["Hide password", "إخفاء كلمة المرور"],
-    "ذخیرهٔ رمز روی این گوشی": [
+    "ذخیره رمز روی این گوشی": [
       "Save password on this phone",
       "حفظ كلمة المرور على هذا الهاتف",
     ],
-    "پاک‌کردن رمز ذخیره‌شدهٔ این شبکه": [
+    "پاک‌کردن رمز ذخیره‌شده این شبکه": [
       "Forget this network's saved password",
       "نسيان كلمة مرور هذه الشبكة المحفوظة",
     ],
@@ -832,9 +832,9 @@ final class ManisaCopy {
       "Connecting… Keep your phone close to the device.",
       "جارٍ توصيل الجهاز… أبقِ هاتفك قريبًا منه.",
     ],
-    "در حال ذخیرهٔ دستگاه…": ["Saving device…", "جارٍ حفظ الجهاز…"],
+    "در حال ذخیره دستگاه…": ["Saving device…", "جارٍ حفظ الجهاز…"],
     "در حال ذخیره…": ["Saving…", "جارٍ الحفظ…"],
-    "ذخیرهٔ دوباره": ["Retry saving", "إعادة محاولة الحفظ"],
+    "ذخیره دوباره": ["Retry saving", "إعادة محاولة الحفظ"],
     "دستگاه اضافه شد": ["Device added", "أُضيف الجهاز"],
     "اتصال دستگاه کامل نشد": [
       "Couldn’t finish connecting",
@@ -853,7 +853,7 @@ final class ManisaCopy {
       "Scan a valid Matter QR code or enter its text.",
       "امسح رمز QR صالحًا لـ Matter، أو أدخل نصّه.",
     ],
-    "نام دستگاه، کد اتصال و نام شبکهٔ وای‌فای را بررسی کنید.": [
+    "نام دستگاه، کد اتصال و نام شبکه وای‌فای را بررسی کنید.": [
       "Check the device name, setup code, and Wi-Fi network name.",
       "تحقّق من اسم الجهاز ورمز الإعداد واسم شبكة واي فاي.",
     ],
@@ -861,17 +861,13 @@ final class ManisaCopy {
       "Place the device’s QR code inside the frame.",
       "ضع رمز QR الخاص بالجهاز داخل الإطار.",
     ],
-    "برای شروع اتصال، کد QR روی دستگاه یا جعبه را اسکن کنید.": [
-      "To get started, scan the QR code on the device or box.",
-      "لبدء التوصيل، امسح رمز QR على الجهاز أو العلبة.",
-    ],
     "اشتراک‌گذاری دستگاه": ["Share device", "مشاركة الجهاز"],
     "کد را فقط به فرد مورد اعتماد نشان دهید. او می‌تواند از گوشی خودش دستگاه را کنترل کند.":
         [
           "Share the code only with someone you trust. They’ll be able to control this device from their phone.",
           "شارك الرمز مع شخص تثق به فقط. سيتمكّن من التحكم في الجهاز من هاتفه.",
         ],
-    "هر دو گوشی را به شبکهٔ خانه وصل کنید. در گوشی دوم، «افزودن دستگاه» و سپس «دستگاه اشتراکی» را انتخاب کنید و کد را اسکن کنید.":
+    "هر دو گوشی را به شبکه خانه وصل کنید. در گوشی دوم، «افزودن دستگاه» و سپس «دستگاه اشتراکی» را انتخاب کنید و کد را اسکن کنید.":
         [
           "Connect both phones to the home network. On the second phone, choose Add device and then Shared device. Scan the code.",
           "صِل الهاتفين بشبكة المنزل. على الهاتف الثاني، اختر «إضافة جهاز» ثم «جهاز مشترك»، وامسح الرمز.",
@@ -881,16 +877,16 @@ final class ManisaCopy {
           "The code is valid for up to 3 minutes. Access stays active after you close this screen and can be managed or removed from the second phone.",
           "الرمز صالح لمدة تصل إلى ٣ دقائق. يبقى الوصول متاحًا بعد إغلاق الشاشة، ويمكن إدارته أو إزالته من الهاتف الثاني.",
         ],
-    "دستگاه حذف را تأیید نکرد.": [
+    "دستگاه حذف را تایید نکرد.": [
       "The device didn’t confirm removal.",
       "لم يؤكّد الجهاز الإزالة.",
     ],
-    "جزئیات فنی برای پشتیبانی": [
+    "اطلاعات فنی برای پشتیبانی": [
       "Technical details for support",
       "تفاصيل فنية للدعم",
     ],
     "راهنمای اتصال": ["Connection help", "مساعدة الاتصال"],
-    "برای تشخیص هر خروجی، آن را با دکمهٔ «امتحان این خروجی» آزمایش کنید.": [
+    "برای تشخیص هر خروجی، آن را با دکمه «امتحان این خروجی» آزمایش کنید.": [
       "To identify an output, select Test this output.",
       "للتعرّف على المخرج، اختر «اختبار هذا المخرج».",
     ],
@@ -898,7 +894,7 @@ final class ManisaCopy {
       "Home color · Customize each room",
       "لون المنزل · تخصيص لكل غرفة",
     ],
-    "وضعیت تازهٔ برق یا باتری دریافت نشد. دوباره تلاش کنید.": [
+    "وضعیت تازه برق یا باتری دریافت نشد. دوباره تلاش کنید.": [
       "Couldn’t get a new power or battery reading. Try again.",
       "تعذّر الحصول على قراءة جديدة للطاقة أو البطارية. حاول مجددًا.",
     ],
@@ -930,12 +926,12 @@ final class ManisaCopy {
           "Device not found. Move your phone closer and check Bluetooth and the device’s pairing mode.",
           "لم يُعثر على الجهاز. قرّب الهاتف وتحقّق من البلوتوث ووضع اقتران الجهاز.",
         ],
-    "حذف تأیید نشد و دستگاه هنوز در فهرست است. اتصال را بررسی کنید و دوباره تلاش کنید.":
+    "حذف تایید نشد و دستگاه هنوز در فهرست است. اتصال را بررسی کنید و دوباره تلاش کنید.":
         [
           "Removal wasn’t confirmed. The device is still listed. Check its connection and try again.",
           "لم تتأكد الإزالة. لا يزال الجهاز في القائمة. تحقّق من اتصاله وحاول مجددًا.",
         ],
-    "تغییر وضعیت تأیید نشد. وضعیت دستگاه را دوباره بررسی کنید.": [
+    "تغییر وضعیت تایید نشد. وضعیت دستگاه را دوباره بررسی کنید.": [
       "Couldn’t confirm the change. Refresh the device status.",
       "تعذّر تأكيد التغيير. حدّث حالة الجهاز.",
     ],
@@ -944,11 +940,11 @@ final class ManisaCopy {
           "Couldn’t get a new sensor reading. Check the device connection and try again.",
           "تعذّر الحصول على قراءة جديدة من المستشعر. تحقّق من اتصال الجهاز وحاول مجددًا.",
         ],
-    "رنگ جدید تأیید نشد. برای دیدن رنگ دستگاه، وضعیت را دوباره بررسی کنید.": [
+    "رنگ جدید تایید نشد. برای دیدن رنگ دستگاه، وضعیت را دوباره بررسی کنید.": [
       "Couldn’t confirm the new color. Refresh to see the device’s current color.",
       "تعذّر تأكيد اللون الجديد. حدّث الحالة لمعرفة اللون الحالي للجهاز.",
     ],
-    "شدت نور جدید تأیید نشد. وضعیت دستگاه را دوباره بررسی کنید.": [
+    "شدت نور جدید تایید نشد. وضعیت دستگاه را دوباره بررسی کنید.": [
       "Couldn’t confirm the brightness change. Refresh the device status.",
       "تعذّر تأكيد تغيير السطوع. حدّث حالة الجهاز.",
     ],
@@ -956,7 +952,7 @@ final class ManisaCopy {
       "Couldn’t save the device’s new controls. Refresh its status.",
       "تعذّر حفظ عناصر التحكم الجديدة للجهاز. حدّث حالته.",
     ],
-    "وضعیت تازه‌ای دریافت نشد. برق دستگاه و اتصال به شبکهٔ خانه را بررسی کنید.":
+    "وضعیت تازه‌ای دریافت نشد. برق دستگاه و اتصال به شبکه خانه را بررسی کنید.":
         [
           "Couldn’t get updated status. Check device power and the home network connection.",
           "تعذّر الحصول على حالة محدّثة. تحقّق من طاقة الجهاز واتصاله بشبكة المنزل.",
@@ -991,19 +987,18 @@ final class ManisaCopy {
       "Reading the phone's connected Wi-Fi…",
       "جارٍ قراءة شبكة واي فاي الهاتف…",
     ],
-    "شبکهٔ فعلی گوشی انتخاب شد. رمز وای‌فای را وارد کنید.": [
+    "شبکه فعلی گوشی انتخاب شد. رمز وای‌فای را وارد کنید.": [
       "Your phone’s current network is selected. Enter the Wi-Fi password.",
       "تم اختيار شبكة الهاتف الحالية. أدخل كلمة مرور واي فاي.",
     ],
-    "شبکهٔ فعلی گوشی و رمز ذخیره‌شده انتخاب شدند.": [
+    "شبکه فعلی گوشی و رمز ذخیره‌شده انتخاب شدند.": [
       "Your phone’s current network and saved password are selected.",
       "تم اختيار شبكة الهاتف الحالية وكلمة المرور المحفوظة.",
     ],
-    "شبکهٔ فعلی گوشی شناسایی نشد. شبکه را انتخاب کنید یا نام آن را وارد کنید.":
-        [
-          "Couldn’t detect the phone’s current network. Choose a network or enter its name.",
-          "تعذّر تحديد شبكة الهاتف الحالية. اختر شبكة أو أدخل اسمها.",
-        ],
+    "شبکه فعلی گوشی شناسایی نشد. شبکه را انتخاب کنید یا نام آن را وارد کنید.": [
+      "Couldn’t detect the phone’s current network. Choose a network or enter its name.",
+      "تعذّر تحديد شبكة الهاتف الحالية. اختر شبكة أو أدخل اسمها.",
+    ],
     "کنترل تک‌خروجی": ["Single-output control", "تحكم بمخرج واحد"],
     "در انتظار شناسایی قابلیت‌ها": [
       "Discovering capabilities",
@@ -1015,13 +1010,13 @@ final class ManisaCopy {
     "سنسور محیطی": ["Climate sensor", "مستشعر المناخ"],
     "پریز هوشمند": ["Smart socket", "مقبس ذكي"],
     "دستگاه چندمنظوره": ["Multi-function device", "جهاز متعدد الوظائف"],
-    "اندازه‌گیری‌ها و کنترل‌ها در صفحهٔ وسیله": [
+    "اندازه‌گیری‌ها و کنترل‌ها در صفحه وسیله": [
       "Readings and controls in device details",
       "القراءات والتحكم في تفاصيل الجهاز",
     ],
     "ساخت اتاق": ["Create room", "إنشاء غرفة"],
     "همه‌چیز آماده است": ["Everything is ready", "كل شيء جاهز"],
-    "آمادهٔ افزودن اولین دستگاه": [
+    "آماده افزودن اولین دستگاه": [
       "Ready to add the first device",
       "يمكنك الآن إضافة أول جهاز",
     ],
@@ -1058,7 +1053,7 @@ final class ManisaCopy {
     "آماده‌سازی": ["Preparation", "التجهيز"],
     "اتاق جدید": ["New room", "غرفة جديدة"],
     "ارتباط آماده نیست": ["Connection not ready", "الاتصال غير جاهز"],
-    "اتصال دستگاه قطع شده است. برق و اتصال آن به شبکهٔ خانه را بررسی کنید.": [
+    "اتصال دستگاه قطع شده است. برق و اتصال آن به شبکه خانه را بررسی کنید.": [
       "The device is disconnected. Check its power and home network connection.",
       "انقطع اتصال الجهاز. تحقّق من طاقته واتصاله بشبكة المنزل.",
     ],
@@ -1067,8 +1062,8 @@ final class ManisaCopy {
     "مقادیر دستگاه": ["Device readings", "قراءات الجهاز"],
     "انرژی مصرف‌شده": ["Energy used", "الطاقة المستهلكة"],
     "به‌روزرسانی تغذیه": ["Refresh power status", "تحديث حالة الطاقة"],
-    "تأیید شد": ["Confirmed", "مؤكد"],
-    "تأیید نشد": ["Not confirmed", "غير مؤكد"],
+    "تایید شد": ["Confirmed", "مؤكد"],
+    "تایید نشد": ["Not confirmed", "غير مؤكد"],
     "تا پایان اعتبار قبلی صبر کن": [
       "Wait for the previous code to expire",
       "انتظر انتهاء صلاحية الرمز السابق",

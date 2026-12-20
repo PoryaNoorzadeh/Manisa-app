@@ -218,7 +218,7 @@ final class FirmwareUpdates extends ChangeNotifier {
   ) {
     if (!enrollment.matches(installed)) {
       throw const UpdateFailure(
-        'سازگاری این دستگاه با به‌روزرسانی تأیید نشد.',
+        'سازگاری این دستگاه با به‌روزرسانی تایید نشد.',
       );
     }
     return client.checkFirmware(
@@ -248,7 +248,7 @@ final class FirmwareUpdates extends ChangeNotifier {
           state.available = await _check(enrollment, installed);
           if (manual) {
             state.status = state.available == null
-                ? 'نسخهٔ جدیدی در دسترس نیست.'
+                ? 'نسخه جدیدی در دسترس نیست.'
                 : null;
           }
         } catch (_) {
@@ -275,7 +275,7 @@ final class FirmwareUpdates extends ChangeNotifier {
     state.available = current;
     if (current == null || !expected.matches(current)) {
       throw const UpdateFailure(
-        'نسخهٔ جدید تغییر کرده است. پیش از نصب، تغییرات نسخه را دوباره بخوانید.',
+        'نسخه جدید تغییر کرده است. پیش از نصب، تغییرات نسخه را دوباره بخوانید.',
       );
     }
     if (!installed.canAnnounce) {
@@ -342,14 +342,14 @@ final class FirmwareUpdates extends ChangeNotifier {
           installed.version == expected.version) {
         await _storage.delete(key: pendingKey(client.config, nodeId));
         state._pending = null;
-        state.status = 'نصب نسخهٔ جدید روی دستگاه تأیید شد.';
+        state.status = 'نصب نسخه جدید روی دستگاه تایید شد.';
         return;
       }
       if (installed.build >= expected.build ||
           !state._enrollment!.matches(installed)) {
         await _storage.delete(key: pendingKey(client.config, nodeId));
         state._pending = null;
-        state.status = 'نسخهٔ نصب‌شده با نسخهٔ انتخاب‌شده مطابقت ندارد.';
+        state.status = 'نسخه نصب‌شده با نسخه انتخاب‌شده مطابقت ندارد.';
         return;
       }
     } catch (_) {
@@ -359,7 +359,7 @@ final class FirmwareUpdates extends ChangeNotifier {
       await _storage.delete(key: pendingKey(client.config, nodeId));
       state._pending = null;
       state.status =
-          'نصب تأیید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخهٔ جدید» را بزنید.';
+          'نصب تایید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخه جدید» را بزنید.';
     }
   }
 

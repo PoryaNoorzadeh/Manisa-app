@@ -115,7 +115,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
     if (!mounted) return;
     setState(() {
       _update = result;
-      if (result == null) _message = 'نسخهٔ جدیدی در دسترس نیست.';
+      if (result == null) _message = 'نسخه جدیدی در دسترس نیست.';
     });
   }
 
@@ -152,7 +152,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
     if (result == 'permission' && mounted) {
       setState(
         () => _message =
-            'مجوز نصب را در تنظیمات اندروید تأیید کنید و دوباره «نصب به‌روزرسانی» را بزنید.',
+            'مجوز نصب را در تنظیمات اندروید تایید کنید و دوباره «نصب به‌روزرسانی» را بزنید.',
       );
     }
   }
@@ -190,7 +190,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy ? null : () => unawaited(_perform(_saveToken)),
-              child: const AppText('ذخیرهٔ کد دسترسی'),
+              child: const AppText('ذخیره کد دسترسی'),
             ),
           ],
           if (installed != null && token != null) ...[
@@ -199,7 +199,7 @@ class _UpdateScreenState extends State<UpdateScreen> {
               onPressed: _busy
                   ? null
                   : () => unawaited(_perform(() => _check(installed, token))),
-              child: const AppText('بررسی نسخهٔ جدید'),
+              child: const AppText('بررسی نسخه جدید'),
             ),
             if (update != null) ...[
               ListTile(

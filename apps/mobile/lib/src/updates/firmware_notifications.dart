@@ -21,7 +21,7 @@ Future<void> showFirmwareNotification(
   'nodeId': device.nodeId,
   'digest': update.digest,
   'title': copy.text('به‌روزرسانی دستگاه در دسترس است'),
-  'body': '${device.name} · ${copy.text('نسخهٔ جدید')} ${update.version}',
+  'body': '${device.name} · ${copy.text('نسخه جدید')} ${update.version}',
 });
 
 Future<void> checkFirmwareInBackground() async {

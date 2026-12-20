@@ -142,6 +142,17 @@ void main() {
       }
 
       expect(find.text('۲۳٫۴ °C'), findsWidgets);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byTooltip('افزودن'), findsOneWidget);
+      final climate = find.byKey(const ValueKey('climate-2'));
+      expect(
+        find.descendant(of: climate, matching: find.text('سنسور پذیرایی')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: climate, matching: find.text('۴۲٪')),
+        findsOneWidget,
+      );
       await capture('home-fa');
       await tester.ensureVisible(find.byKey(const ValueKey('open-device-1')));
       await tester.pumpAndSettle();
@@ -211,6 +222,18 @@ void main() {
       expect(find.text('الرمز'), findsOneWidget);
       expect(find.text('مسح رمز QR'), findsOneWidget);
       await capture('setup-ar');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: ManisaDirectApp(
+            controller: TestController(),
+            deviceStore: TestDevices(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await capture('empty-fa');
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );

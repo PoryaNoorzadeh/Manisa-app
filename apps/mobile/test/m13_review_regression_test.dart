@@ -13,6 +13,7 @@ class NamedDevices extends TestDevices {
   @override
   Future<List<DirectMatterDevice>> load() async => const [
     DirectMatterDevice(nodeId: 1, name: 'Device', onOffEndpoints: [1]),
+    DirectMatterDevice(nodeId: 2, name: 'Other', onOffEndpoints: [1]),
   ];
 }
 
@@ -46,6 +47,8 @@ void main() {
   testWidgets(
     'deleting selected room restores all devices without another filter tap',
     (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
       final rooms = Rooms();
       await tester.pumpWidget(
         ManisaDirectApp(
@@ -55,8 +58,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(find.text('Other'), findsOneWidget);
       await tester.tap(find.widgetWithText(ChoiceChip, 'خانه'));
       await tester.pumpAndSettle();
+      expect(find.text('Other'), findsNothing);
       await tester.tap(find.byTooltip('تنظیمات اتاق'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('حذف اتاق'));
@@ -64,6 +69,8 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'حذف اتاق'));
       await tester.pumpAndSettle();
       expect(rooms.value.rooms, isEmpty);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.text('Other'), findsOneWidget);
       expect(find.text('Device'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },

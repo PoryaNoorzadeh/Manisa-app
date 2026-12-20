@@ -101,7 +101,7 @@ class _DeviceShareScreenState extends State<DeviceShareScreen>
         ),
         const SizedBox(height: 12),
         const AppText(
-          'هر دو گوشی را به شبکهٔ خانه وصل کنید. در گوشی دوم، «افزودن دستگاه» و سپس «دستگاه اشتراکی» را انتخاب کنید و کد را اسکن کنید.',
+          'هر دو گوشی را به شبکه خانه وصل کنید. در گوشی دوم، «افزودن دستگاه» و سپس «دستگاه اشتراکی» را انتخاب کنید و کد را اسکن کنید.',
         ),
         const SizedBox(height: 24),
         if (_qr != null && _seconds > 0) ...[

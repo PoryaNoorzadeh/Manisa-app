@@ -123,7 +123,7 @@ final class _PowerSourcePanelState extends State<PowerSourcePanel>
             const AppText('آخرین مقادیر ثبت‌شده نمایش داده می‌شوند.'),
           if (_error)
             const AppText(
-              'وضعیت تازهٔ برق یا باتری دریافت نشد. دوباره تلاش کنید.',
+              'وضعیت تازه برق یا باتری دریافت نشد. دوباره تلاش کنید.',
             ),
           TextButton(
             onPressed: _busy ? null : _read,

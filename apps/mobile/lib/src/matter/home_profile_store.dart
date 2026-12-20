@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 final class ManisaHomeProfile {
   const ManisaHomeProfile({this.name = defaultName});
 
-  static const String defaultName = 'خانهٔ من';
+  static const String defaultName = 'خانه من';
 
   final String name;
 
@@ -27,6 +27,8 @@ final class ManisaHomeProfile {
     if (name is! String || name.trim().isEmpty) {
       throw const FormatException('invalid home profile');
     }
+    // Earlier versions persisted the localized default with a combining hamza.
+    if (name.trim() == 'خانه\u0654 من') return const ManisaHomeProfile();
     return ManisaHomeProfile(name: name.trim());
   }
 }
