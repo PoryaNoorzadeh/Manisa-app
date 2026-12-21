@@ -60,7 +60,49 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
     if (mounted &&
         widget.active() &&
         widget.updates.of(widget.nodeId).enrolled) {
-      await widget.updates.check(widget.nodeId, manual: true);
+      await _checkNow();
+    }
+  }
+
+  Future<void> _checkNow() async {
+    if (!widget.active()) return;
+    final state = widget.updates.of(widget.nodeId);
+    if (state.busy || state.pending) {
+      if (!state.busy) await widget.updates.check(widget.nodeId, manual: true);
+      return;
+    }
+    await widget.updates.check(widget.nodeId, manual: true);
+    if (!mounted ||
+        !widget.active() ||
+        ModalRoute.of(context)?.isCurrent != true)
+      return;
+    final release = state.available;
+    if (release == null || !state.claimNotice(release)) return;
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: const AppText('نسخهٔ جدید آماده است'),
+        content: Text(
+          '${widget.name} · ${state.model}\n${release.version} (${release.build})',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const AppText('بعداً'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const AppText('به‌روزرسانی'),
+          ),
+        ],
+      ),
+    );
+    if (mounted &&
+        proceed == true &&
+        widget.active() &&
+        state.available == release) {
+      await _install(release);
     }
   }
 
@@ -140,6 +182,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
                         ),
                       ],
                     ),
+                    if (state.model case final String model) Text(model),
                     if (installed != null || release != null) ...[
                       const SizedBox(height: 12),
                       const Divider(),
@@ -227,9 +270,7 @@ class _FirmwareUpdateScreenState extends State<FirmwareUpdateScreen> {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 icon: const Icon(Icons.refresh_rounded),
-                onPressed: state.busy
-                    ? null
-                    : () => widget.updates.check(widget.nodeId, manual: true),
+                onPressed: state.busy ? null : _checkNow,
                 label: AppText(
                   state.pending ? 'بررسی وضعیت نصب' : 'بررسی نسخه جدید',
                 ),

@@ -32,3 +32,18 @@ The Android app checks Manisa's signed firmware feed for each enrolled Matter de
 - Resume with the matching provider and image. Confirm the request, watch the requestor download and reboot, and verify that the app confirms the expected version and the device still responds to basic commands. An offline device remains in the waiting state until it reconnects or the verification window expires.
 - On a separate test device, interrupt the transfer or restart it during installation. Verify the vendor's recovery and rollback behavior.
 - Leave the enrolled phone app in the background with notification permission granted. Publish another eligible release and verify the Android notification after a scheduled check. Tap it to open the app and confirm that the live device version and current offer are rechecked before allowing installation.
+
+## Manual switch pilot
+
+Use only a lab phone and an isolated switch. Leave Android notifications off for
+this exercise. Open the enrolled switch's Device update screen and tap
+**بررسی نسخه جدید**. A live compatible requestor with an eligible signed build
+should show its model and offered version. **بعداً** dismisses the prompt for that
+device, model, revision and build during the current controller session. Manual
+review stays available. **به‌روزرسانی** opens a second confirmation. Cancel it
+to exercise the UI without invoking Matter. Repeat with the release paused.
+
+Run `flutter test test/firmware_updates_test.dart test/update_client_test.dart`
+from `apps/mobile` for simulated checks. Never pass the web test fixture to Matter.
+The deployment target is https://updates.manisa-co.com once provisioned. Do not
+configure APK enrollment for this exercise.

@@ -75,6 +75,7 @@ void main() {
   late Map<String, Object> manifest;
   late KeyPair keys;
   late bool published;
+  late bool networkDown;
 
   Future<Map<String, Object>> sign(Map<String, Object> manifest) async {
     final signature = await algorithm.sign(
@@ -105,6 +106,7 @@ void main() {
     };
     response = await sign(manifest);
     published = true;
+    networkDown = false;
     matter = _Matter();
     client = UpdateClient(
       UpdateConfiguration(
@@ -113,6 +115,7 @@ void main() {
         keys: {keyId: await keys.extractPublicKey() as SimplePublicKey},
       ),
       client: MockClient((request) async {
+        if (networkDown) throw http.ClientException('offline');
         expect(request.headers['authorization'], 'Bearer $token');
         expect(request.followRedirects, isFalse);
         expect(request.url.path, '/api/updates/check');
@@ -152,6 +155,61 @@ void main() {
     expect(resumed.pending, isFalse);
     expect(resumed.installed!.version, '0.2.0');
     expect(resumed.available, isNull);
+  });
+
+  test('network failure clears a verified offer without an announcement', () async {
+    await updates.enroll(nodeId, enrollment);
+    await updates.check(nodeId);
+    expect(updates.of(nodeId).available, isNotNull);
+    networkDown = true;
+    await updates.check(nodeId, manual: true);
+    expect(updates.of(nodeId).available, isNull);
+    expect(updates.of(nodeId).status, isNotNull);
+    expect(matter.announcements, isEmpty);
+  });
+
+  testWidgets('manual check offers once and later does not install', (tester) async {
+    await tester.runAsync(() async {
+      await updates.enroll(nodeId, enrollment);
+    });
+    var active = false;
+    await tester.pumpWidget(MaterialApp(
+      theme: ManisaTheme.light,
+      home: FirmwareUpdateScreen(updates: updates, nodeId: nodeId,
+          name: 'کلید', active: () => active),
+    ));
+    active = true;
+    final check = find.text('بررسی نسخه جدید');
+    for (var attempt = 0; attempt < 3; attempt++) {
+      if (attempt == 2) {
+        await tester.runAsync(() async {
+          response = await sign({...manifest, 'build': 41, 'version': '0.2.1'});
+        });
+      }
+      await tester.scrollUntilVisible(check, 100);
+      await tester.runAsync(() async {
+        await tester.tap(check);
+        for (var i = 0; i < 500 && updates.of(nodeId).busy; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pumpAndSettle();
+      if (attempt == 0) {
+        expect(find.text('به‌روزرسانی'), findsOneWidget);
+        await tester.tap(find.text('بعداً'));
+        await tester.pumpAndSettle();
+      }
+      if (attempt == 2) {
+        await tester.tap(find.text('به‌روزرسانی'));
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pumpAndSettle();
+        expect(find.text('به‌روزرسانی دستگاه شروع شود؟'), findsOneWidget);
+        await tester.tap(find.text('انصراف'));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('بعداً'), findsNothing);
+      expect(matter.announcements, isEmpty);
+    }
   });
 
   testWidgets(
@@ -213,6 +271,7 @@ void main() {
     expect(updates.of(nodeId).available, isNull);
 
     published = true;
+    networkDown = false;
     response = await sign({...manifest, 'notes': 'یادداشت جدید'});
     await updates.install(nodeId, release, active: () => true);
     expect(updates.of(nodeId).available!.notes, 'یادداشت جدید');

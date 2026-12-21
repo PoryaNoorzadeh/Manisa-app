@@ -76,6 +76,28 @@ final class FirmwareDeviceUpdate {
   _PendingFirmware? _pending;
   String? status;
 
+  String? _lastNotice;
+
+  String? get model => _enrollment?.target;
+
+  bool claimNotice(SignedUpdate release) {
+    final enrollment = _enrollment;
+    if (busy ||
+        pending ||
+        enrollment == null ||
+        available != release ||
+        installed?.canAnnounce != true)
+      return false;
+    final id = jsonEncode([
+      enrollment.target,
+      enrollment.variant,
+      release.build,
+    ]);
+    if (_lastNotice == id) return false;
+    _lastNotice = id;
+    return true;
+  }
+
   bool get enrolled => _enrollment != null;
   bool get pending => _pending != null;
 }
@@ -217,9 +239,7 @@ final class FirmwareUpdates extends ChangeNotifier {
     MatterFirmwareInfo installed,
   ) {
     if (!enrollment.matches(installed)) {
-      throw const UpdateFailure(
-        'سازگاری این دستگاه با به‌روزرسانی تایید نشد.',
-      );
+      throw const UpdateFailure('سازگاری این دستگاه با به‌روزرسانی تایید نشد.');
     }
     return client.checkFirmware(
       target: enrollment.target,
@@ -358,8 +378,7 @@ final class FirmwareUpdates extends ChangeNotifier {
     if (DateTime.now().millisecondsSinceEpoch >= expected.deadline) {
       await _storage.delete(key: pendingKey(client.config, nodeId));
       state._pending = null;
-      state.status =
-          'نصب تایید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخه جدید» را بزنید.';
+      state.status = 'نصب تایید نشد. وقتی دستگاه دوباره متصل شد، «بررسی نسخه جدید» را بزنید.';
     }
   }
 
