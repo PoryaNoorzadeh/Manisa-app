@@ -1,11 +1,15 @@
 package com.manisa.manisa_mobile
 
 import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.speech.RecognizerIntent
 import android.util.Base64
 import android.util.Log
 import chip.devicecontroller.AttestationTrustStoreDelegate
@@ -134,10 +138,17 @@ class MainActivity : FlutterActivity(), MethodChannel.MethodCallHandler, EventCh
     private val pendingCommission: CommissionAttempt? get() = commissionGate.current
     private var pendingPermissionCommission: CommissionRequest? = null
     private val discovery by lazy { ManisaDiscovery(this) }
+    private var sceneVoiceResult: MethodChannel.Result? = null
+    private val sceneVoiceRequestCode = 6138
     private val sharingNodes = mutableSetOf<Long>()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "manisa/scene_voice")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "listenFa") listenForScene(result)
+                else result.notImplemented()
+            }
         ManisaUpdateInstaller(this).register(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHODS)
             .setMethodCallHandler(this)
@@ -926,12 +937,51 @@ class MainActivity : FlutterActivity(), MethodChannel.MethodCallHandler, EventCh
         })
     }
 
+    @Suppress("DEPRECATION")
+    private fun listenForScene(result: MethodChannel.Result) {
+        if (sceneVoiceResult != null) {
+            result.error("voice_busy", null, null)
+            return
+        }
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        sceneVoiceResult = result
+        try {
+            startActivityForResult(intent, sceneVoiceRequestCode)
+        } catch (_: ActivityNotFoundException) {
+            sceneVoiceResult = null
+            result.error("voice_unavailable", null, null)
+        } catch (_: SecurityException) {
+            sceneVoiceResult = null
+            result.error("voice_unavailable", null, null)
+        }
+    }
+
+    @Deprecated("Receives the result from Android's speech recognition activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != sceneVoiceRequestCode) return
+        val callback = sceneVoiceResult ?: return
+        sceneVoiceResult = null
+        when (resultCode) {
+            Activity.RESULT_CANCELED -> callback.success(null)
+            Activity.RESULT_OK -> callback.success(
+                data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() ?: ""
+            )
+            else -> callback.error("voice_unavailable", null, null)
+        }
+    }
+
     override fun onStop() {
         discovery.cancel()
         super.onStop()
     }
 
     override fun onDestroy() {
+        sceneVoiceResult?.success(null)
+        sceneVoiceResult = null
         if (::controller.isInitialized) cancelCommissioning()
         discovery.cancel()
         eventSink = null

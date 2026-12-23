@@ -9,6 +9,7 @@ import '../design/manisa_theme.dart';
 import 'direct_device_store.dart';
 import 'level_control.dart';
 import 'manual_scene.dart';
+import 'scene_assistant_screen.dart';
 import 'scene_lighting_executor.dart';
 
 final class ManualSceneScreen extends StatefulWidget {
@@ -17,12 +18,14 @@ final class ManualSceneScreen extends StatefulWidget {
     required this.devices,
     required this.execute,
     required this.runner,
+    this.roomName,
     super.key,
   });
   final SceneStore store;
   final List<DirectMatterDevice> Function() devices;
   final Future<bool> Function(SceneAction) execute;
   final SceneRunner runner;
+  final String? Function(int)? roomName;
   @override
   State<ManualSceneScreen> createState() => _ManualSceneScreenState();
 }
@@ -103,17 +106,35 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
     }
   }
 
-  Future<void> _edit([ManualScene? scene]) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
+  Future<bool> _edit([ManualScene? scene, bool fromAssistant = false]) async {
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
         builder: (_) => _SceneEditor(
           scene: scene,
+          fromAssistant: fromAssistant,
           devices: widget.devices(),
-          onSave: (result) => _save(<ManualScene>[
-            for (final old in _scenes)
-              if (old.id != result.id) old,
-            result,
-          ]),
+          onSave: (result) async {
+            if (fromAssistant && !result.actions.every(_available))
+              return false;
+            return _save(<ManualScene>[
+              for (final old in _scenes)
+                if (old.id != result.id) old,
+              result,
+            ]);
+          },
+        ),
+      ),
+    );
+    return saved == true;
+  }
+
+  Future<void> _openAssistant() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => SceneAssistantScreen(
+          devices: widget.devices,
+          roomName: (node) => widget.roomName?.call(node) ?? '',
+          review: (draft) => _edit(draft, true),
         ),
       ),
     );
@@ -143,9 +164,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
       );
       if (!saved && mounted)
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: AppText('سناریو حذف نشد. دوباره تلاش کنید.'),
-          ),
+          const SnackBar(content: AppText('سناریو حذف نشد. دوباره تلاش کنید.')),
         );
     }
   }
@@ -209,6 +228,25 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                       child: const AppText('تلاش دوباره'),
                     ),
                   ],
+                  if (_error == null) ...[
+                    Card(
+                      color: ManisaColors.softMint,
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.auto_awesome_outlined,
+                          color: ManisaColors.teal,
+                        ),
+                        title: const AppText('دستیار سناریو'),
+                        subtitle: const AppText(
+                          'ساخت سناریو با متن یا صدا به فارسی',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        minVerticalPadding: 14,
+                        onTap: busy ? null : _openAssistant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   if (_scenes.isEmpty && _error == null)
                     const Card(
                       child: Padding(
@@ -238,9 +276,7 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
                       ),
                       child: Padding(
                         padding: EdgeInsets.all(14),
-                        child: AppText(
-                          'در حال اجرا و بررسی وضعیت خروجی‌ها…',
-                        ),
+                        child: AppText('در حال اجرا و بررسی وضعیت خروجی‌ها…'),
                       ),
                     ),
                     TextButton(
@@ -333,7 +369,13 @@ final class _ManualSceneScreenState extends State<ManualSceneScreen> {
 }
 
 final class _SceneEditor extends StatefulWidget {
-  const _SceneEditor({required this.devices, required this.onSave, this.scene});
+  const _SceneEditor({
+    required this.devices,
+    required this.onSave,
+    this.scene,
+    required this.fromAssistant,
+  });
+  final bool fromAssistant;
   final Future<bool> Function(ManualScene) onSave;
   final List<DirectMatterDevice> devices;
   final ManualScene? scene;
@@ -398,10 +440,10 @@ final class _SceneEditorState extends State<_SceneEditor> {
     await _close();
   }
 
-  Future<void> _close() async {
+  Future<void> _close({bool saved = false}) async {
     setState(() => _allowExit = true);
     await WidgetsBinding.instance.endOfFrame;
-    if (mounted) Navigator.pop(context);
+    if (mounted) Navigator.pop(context, saved);
   }
 
   void _back() {
@@ -433,7 +475,7 @@ final class _SceneEditorState extends State<_SceneEditor> {
       final saved = await widget.onSave(scene);
       if (!mounted) return;
       if (saved) {
-        await _close();
+        await _close(saved: true);
       } else {
         setState(() {
           _saving = false;
@@ -442,7 +484,9 @@ final class _SceneEditorState extends State<_SceneEditor> {
       }
     } on FormatException {
       if (mounted)
-        setState(() => _error = 'نام سناریو را وارد کنید و ۱ تا ۳۲ خروجی انتخاب کنید.');
+        setState(
+          () => _error = 'نام سناریو را وارد کنید و ۱ تا ۳۲ خروجی انتخاب کنید.',
+        );
     }
   }
 
@@ -615,7 +659,11 @@ final class _SceneEditorState extends State<_SceneEditor> {
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           title: AppText(
-            widget.scene == null ? 'سناریوی جدید' : 'ویرایش سناریو',
+            widget.fromAssistant
+                ? 'بررسی سناریو'
+                : widget.scene == null
+                ? 'سناریوی جدید'
+                : 'ویرایش سناریو',
           ),
         ),
         body: ListView(

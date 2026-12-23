@@ -1408,6 +1408,7 @@ final class _DirectMatterHomeScreenState extends State<DirectMatterHomeScreen>
               .toList(),
           execute: _executeSceneAction,
           runner: _sceneRunner,
+          roomName: _roomNameForDevice,
         ),
       ),
     );
